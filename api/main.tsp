@@ -56,6 +56,62 @@ model MeetingType {
   durationMin: int32;
 }
 
+model CreateMeetingTypeRequest {
+  /** Название типа встречи. */
+  @minLength(1)
+  @maxLength(100)
+  title: string;
+
+  /** Описание; отсутствие означает пустую строку. */
+  @maxLength(1000)
+  description?: string;
+
+  /** Длительность в минутах: 15–120, кратно 15. */
+  @minValue(15)
+  @maxValue(120)
+  @doc("Длительность должна быть кратна 15 минутам.")
+  durationMin: int32;
+}
+
+model CreatedMeetingTypeResponse {
+  @statusCode statusCode: 201;
+  @body body: MeetingType;
+}
+
+model ValidationErrorDetail {
+  code: ErrorCode.VALIDATION_ERROR;
+  message: string;
+  fields: FieldErrors;
+}
+
+@error
+model ValidationErrorResponse {
+  @statusCode statusCode: 422;
+  error: ValidationErrorDetail;
+}
+
+model BadRequestDetail {
+  code: ErrorCode.BAD_REQUEST;
+  message: string;
+}
+
+@error
+model BadRequestResponse {
+  @statusCode statusCode: 400;
+  error: BadRequestDetail;
+}
+
+model InternalErrorDetail {
+  code: ErrorCode.INTERNAL_ERROR;
+  message: string;
+}
+
+@error
+model InternalErrorResponse {
+  @statusCode statusCode: 500;
+  error: InternalErrorDetail;
+}
+
 @route("/health")
 @get
 op health(): HealthStatus;
@@ -63,3 +119,13 @@ op health(): HealthStatus;
 @route("/api/meeting-types")
 @get
 op listMeetingTypes(): MeetingType[];
+
+@route("/api/meeting-types")
+@post
+op createMeetingType(
+  @body request: CreateMeetingTypeRequest,
+):
+  | CreatedMeetingTypeResponse
+  | ValidationErrorResponse
+  | BadRequestResponse
+  | InternalErrorResponse;
