@@ -92,6 +92,55 @@ model SlotDay {
   slots: Slot[];
 }
 
+enum BookingStatus {
+  active: "active",
+  cancelled: "cancelled",
+}
+
+model Booking {
+  id: int32;
+  meetingTypeId: int32;
+  meetingTypeTitle: string;
+  date: plainDate;
+  startMin: int32;
+  endMin: int32;
+  guestName: string;
+  guestContact: string;
+  comment: string;
+  status: BookingStatus;
+}
+
+model CreateBookingRequest {
+  @minValue(1)
+  meetingTypeId: int32;
+
+  date: plainDate;
+
+  /** Начало в минутах от полуночи по Europe/Moscow; сетка 30 минут. */
+  @minValue(0)
+  @maxValue(1440)
+  startMin: int32;
+
+  /** Имя гостя после trim, 1–100 символов. */
+  @minLength(1)
+  @maxLength(100)
+  guestName: string;
+
+  /** Контакт после trim, 1–200 символов. */
+  @minLength(1)
+  @maxLength(200)
+  guestContact: string;
+
+  /** Комментарий после trim, до 1000 символов; отсутствие означает пустую строку. */
+  @maxLength(1000)
+  comment?: string;
+}
+
+model CreatedBookingResponse {
+  @statusCode statusCode: 201;
+  @body body: Booking;
+}
+
 model CreatedMeetingTypeResponse {
   @statusCode statusCode: 201;
   @body body: MeetingType;
@@ -142,6 +191,17 @@ model MeetingTypeNotFoundResponse {
   error: MeetingTypeNotFoundDetail;
 }
 
+model SlotConflictDetail {
+  code: ErrorCode.SLOT_CONFLICT;
+  message: string;
+}
+
+@error
+model SlotConflictResponse {
+  @statusCode statusCode: 409;
+  error: SlotConflictDetail;
+}
+
 @route("/health")
 @get
 op health(): HealthStatus;
@@ -174,4 +234,16 @@ op listSlots(
   | SlotDay[]
   | MeetingTypeNotFoundResponse
   | BadRequestResponse
+  | InternalErrorResponse;
+
+@route("/api/bookings")
+@post
+op createBooking(
+  @body request: CreateBookingRequest,
+):
+  | CreatedBookingResponse
+  | ValidationErrorResponse
+  | BadRequestResponse
+  | MeetingTypeNotFoundResponse
+  | SlotConflictResponse
   | InternalErrorResponse;
