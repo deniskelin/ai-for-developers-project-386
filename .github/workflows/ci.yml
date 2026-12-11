@@ -24,3 +24,6 @@ jobs:
 
       - name: Run checks
         run: mise run check
+
+      - name: Build Docker image
+        run: docker build -t call-calendar:ci .
