@@ -13,7 +13,7 @@
 | `mise run lint` | Biome: линт и форматирование без правок |
 | `mise run typecheck` | `tsc --noEmit` |
 | `mise run test` | Vitest |
-| `mise run smoke` | Сборка, запуск сервера и запросы `/health`, `/api`, `/` |
+| `mise run smoke` | Сборка, запуск сервера и запросы `/health`, `/api`, `/`, `/booking` |
 | `mise run build` | Сборка клиента и сервера в `dist/` |
 | `mise run hooks` | Устанавливает git-хуки hk |
 
@@ -23,8 +23,8 @@ Git-хуки: `pre-commit` запускает `npm run check` (то же, что
 
 ## Устройство
 
-- `client/` — React + Vite + Tailwind + shadcn/ui. Роуты: `/`, `/book/:typeId`,
-  `/owner`.
+- `client/` — React + Vite + Tailwind + shadcn/ui. Роуты: `/`, `/booking`,
+  `/book/:typeId`, `/owner`.
 - `server/` — Express 5, REST под `/api`, SQLite через `better-sqlite3`.
   `server/app.ts` — приложение и маршруты, `server/db.ts` — схема и seed.
 - `shared/schema.ts` — Zod-схемы и общие типы клиента и сервера.

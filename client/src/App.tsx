@@ -1,8 +1,10 @@
 import "@fontsource-variable/inter";
 import { Link, NavLink, Route, Routes } from "react-router";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { BookPage } from "@/pages/BookPage";
 import { GuestPage } from "@/pages/GuestPage";
+import { LandingPage } from "@/pages/LandingPage";
 import { OwnerPage } from "@/pages/OwnerPage";
 
 const navLinkClass = ({ isActive }: { isActive: boolean }) =>
@@ -20,8 +22,8 @@ export function App() {
             Календарь звонков
           </Link>
           <nav className="flex gap-5 text-sm">
-            <NavLink to="/" end className={navLinkClass}>
-              Гость
+            <NavLink to="/booking" className={navLinkClass}>
+              Записаться
             </NavLink>
             <NavLink to="/owner" className={navLinkClass}>
               Владелец
@@ -31,10 +33,21 @@ export function App() {
       </header>
       <main className="mx-auto max-w-4xl px-4 py-10">
         <Routes>
-          <Route path="/" element={<GuestPage />} />
+          <Route path="/" element={<LandingPage />} />
+          <Route path="/booking" element={<GuestPage />} />
           <Route path="/book/:typeId" element={<BookPage />} />
           <Route path="/owner" element={<OwnerPage />} />
-          <Route path="*" element={<p>Страница не найдена</p>} />
+          <Route
+            path="*"
+            element={
+              <div className="space-y-4">
+                <p className="text-muted-foreground">Страница не найдена</p>
+                <Button variant="ghost" size="sm" asChild>
+                  <Link to="/">← На главную</Link>
+                </Button>
+              </div>
+            }
+          />
         </Routes>
       </main>
     </div>

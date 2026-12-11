@@ -36,7 +36,7 @@ export function BookPage() {
   return (
     <div className="space-y-6">
       <Button variant="ghost" size="sm" asChild>
-        <Link to="/">← Все типы встреч</Link>
+        <Link to="/booking">← Все типы встреч</Link>
       </Button>
 
       {error ? <p className="text-destructive">{error}</p> : null}

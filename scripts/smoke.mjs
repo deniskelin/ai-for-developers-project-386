@@ -64,7 +64,15 @@ try {
     throw new Error("Собранный клиент не отдаётся на /");
   }
 
-  console.log("Smoke OK: /health, /api/meeting-types и / отвечают 200");
+  const bookingPage = await fetch(`http://127.0.0.1:${port}/booking`);
+  const bookingHtml = await bookingPage.text();
+  if (bookingPage.status !== 200 || !bookingHtml.includes('id="root"')) {
+    throw new Error("Собранный клиент не отдаётся на /booking");
+  }
+
+  console.log(
+    "Smoke OK: /health, /api/meeting-types, / и /booking отвечают 200",
+  );
 } catch (error) {
   console.error(error instanceof Error ? error.message : error);
   process.exitCode = 1;
