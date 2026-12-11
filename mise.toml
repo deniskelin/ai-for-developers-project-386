@@ -50,7 +50,7 @@ description = "Юнит- и интеграционные тесты"
 run = "npm run test"
 
 [tasks.smoke]
-description = "Собрать приложение и проверить запуск и ответ /health"
+description = "Собрать приложение и проверить запуск, API и отдачу страницы"
 depends = ["build"]
 run = "npm run smoke"
 
