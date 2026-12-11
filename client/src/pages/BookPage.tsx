@@ -2,14 +2,8 @@ import type { MeetingType } from "@shared/schema";
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { fetchMeetingTypes } from "@/lib/api";
+import { BookingPrototype } from "@/pages/book-prototype/BookingPrototype";
 
 export function BookPage() {
   const { typeId } = useParams();
@@ -42,20 +36,17 @@ export function BookPage() {
       {error ? <p className="text-destructive">{error}</p> : null}
 
       {type ? (
-        <Card>
-          <CardHeader>
-            <CardTitle>{type.title}</CardTitle>
-            <CardDescription>
-              {type.durationMin} минут · {type.description}
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <p className="text-muted-foreground">
-              Календарь и выбор свободного слота появятся на следующем шаге.
-            </p>
-          </CardContent>
-        </Card>
+        <div className="space-y-2">
+          <h1 className="text-2xl font-semibold tracking-tight">
+            {type.title}
+          </h1>
+          <p className="text-muted-foreground">
+            {type.durationMin} минут · {type.description}
+          </p>
+        </div>
       ) : null}
+
+      {type ? <BookingPrototype type={type} /> : null}
     </div>
   );
 }
