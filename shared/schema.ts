@@ -10,8 +10,16 @@ export const meetingTypeSchema = z.object({
 export type MeetingType = z.infer<typeof meetingTypeSchema>;
 
 export const createMeetingTypeSchema = z.object({
-  title: z.string().trim().min(1, "Укажите название").max(100),
-  description: z.string().trim().max(1000).default(""),
+  title: z
+    .string()
+    .trim()
+    .min(1, "Укажите название")
+    .max(100, "Название не длиннее 100 символов"),
+  description: z
+    .string()
+    .trim()
+    .max(1000, "Описание не длиннее 1000 символов")
+    .default(""),
   durationMin: z
     .number()
     .int()
@@ -21,6 +29,33 @@ export const createMeetingTypeSchema = z.object({
 });
 
 export type CreateMeetingTypeInput = z.infer<typeof createMeetingTypeSchema>;
+
+export const createBookingSchema = z.object({
+  meetingTypeId: z.number().int().positive("Выберите тип встречи"),
+  date: z.iso.date("Укажите дату"),
+  startMin: z
+    .number()
+    .int()
+    .min(0, "Некорректное время")
+    .max(1440, "Некорректное время"),
+  guestName: z
+    .string()
+    .trim()
+    .min(1, "Укажите имя")
+    .max(100, "Имя не длиннее 100 символов"),
+  guestContact: z
+    .string()
+    .trim()
+    .min(1, "Укажите контакт")
+    .max(200, "Контакт не длиннее 200 символов"),
+  comment: z
+    .string()
+    .trim()
+    .max(1000, "Комментарий не длиннее 1000 символов")
+    .default(""),
+});
+
+export type CreateBookingInput = z.infer<typeof createBookingSchema>;
 
 export const errorCodeSchema = z.enum([
   "VALIDATION_ERROR",
