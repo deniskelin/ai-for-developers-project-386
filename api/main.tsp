@@ -202,6 +202,22 @@ model SlotConflictResponse {
   error: SlotConflictDetail;
 }
 
+model BookingNotFoundDetail {
+  code: ErrorCode.BOOKING_NOT_FOUND;
+  message: string;
+}
+
+@error
+model BookingNotFoundResponse {
+  @statusCode statusCode: 404;
+  error: BookingNotFoundDetail;
+}
+
+model CancelledBookingResponse {
+  @statusCode statusCode: 200;
+  @body body: Booking;
+}
+
 @route("/health")
 @get
 op health(): HealthStatus;
@@ -246,4 +262,26 @@ op createBooking(
   | BadRequestResponse
   | MeetingTypeNotFoundResponse
   | SlotConflictResponse
+  | InternalErrorResponse;
+
+/**
+ * Предстоящие встречи владельца: активные брони, у которых конец ещё не прошёл,
+ * включая идущие сейчас. Сортировка — по дате и времени начала.
+ */
+@route("/api/bookings")
+@get
+op listBookings(): Booking[] | InternalErrorResponse;
+
+/**
+ * Отмена брони. Отмена меняет статус на cancelled и освобождает слот.
+ * Повторная отмена уже отменённой брони идемпотентна и возвращает её же.
+ */
+@route("/api/bookings/{id}/cancel")
+@post
+op cancelBooking(
+  @path id: int32,
+):
+  | CancelledBookingResponse
+  | BookingNotFoundResponse
+  | BadRequestResponse
   | InternalErrorResponse;
