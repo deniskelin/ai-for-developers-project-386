@@ -69,14 +69,26 @@
 
 ## Стек
 
-- **Runtime:** Node.js 22 LTS, ES-модули
-- **Веб-фреймворк:** Express 5
-- **Шаблоны:** Nunjucks
+- **Фронтенд:** React 19 + TypeScript, Vite, React Router, Tailwind CSS 4 и shadcn/ui
+- **Бэкенд:** Node.js 22.24, Express 5 на TypeScript, ES-модули
 - **БД:** SQLite через `better-sqlite3` (файл на диске, один процесс)
-- **Валидация:** Zod
-- **Тесты:** Vitest + supertest
-- **Фронтенд:** серверный рендеринг, HTML + CSS, без сборки и SPA
-- **Контейнеризация:** Docker, базовый образ `node:22-bookworm-slim`, `docker compose` для локального запуска
+- **Валидация и типы:** Zod, общие схемы в `shared/` для клиента и сервера
+- **Сборка:** Vite для клиента, esbuild для сервера
+- **Проверки:** Biome (линтер и формат), `tsc --noEmit`, Vitest + supertest, дымовой тест
+- **Окружение:** mise фиксирует версии Node.js, hk и pitchfork
+- **Контейнеризация:** Docker, multi-stage сборка на `node:22-bookworm-slim`, `docker compose`
+
+Приложение — SPA и REST API на одном origin: в dev Vite проксирует `/api` на Express, в продакшене Express отдаёт собранную статику из `dist/client` и API на том же порту.
+
+```
+client/         React + Vite + shadcn/ui
+server/         Express, SQLite, API
+shared/         Zod-схемы и общие типы
+tests/          Vitest + supertest
+scripts/        дымовой тест
+mise.toml       версии инструментов, задачи, демоны
+hk.pkl          git-хуки
+```
 
 Ключевые технические решения:
 
@@ -89,17 +101,30 @@
 
 ## Установка
 
+Нужны Git и [mise](https://mise.jdx.dev). Docker — только для запуска в контейнере.
+
 ```bash
 git clone https://github.com/deniskelin/ai-for-developers-project-386.git
 cd ai-for-developers-project-386
-npm ci
+mise install          # Node.js 22.24, hk, pitchfork
+mise run install      # npm-зависимости
 ```
 
-Локальный запуск: `npm start`, приложение на `http://localhost:3000`.
+Разработка: `mise run dev` поднимает API и Vite демонами mise — `http://localhost:3000` и `http://localhost:5173` (`/api` проксируется на API). Состояние и остановка: `mise daemons ls`, `mise daemons logs`, `mise daemons stop`.
+
+## Проверки
+
+```bash
+mise run check
+```
+
+Команда запускает линтер, проверку типов, тесты, сборку и дымовой тест: собирает приложение, стартует сервер и проверяет ответ `/health`. Ту же команду вызывает GitHub Actions на каждый push (`.github/workflows/ci.yml`).
+
+Git-хуки ставятся автоматически после `mise install`: `pre-commit` запускает `npm run check`, `commit-msg` проверяет формат коммита. Коммиты — [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `chore:` и т. д.). Правила проекта — в `AGENTS.md`.
 
 ### Docker
 
-Сборка и запуск образа с томом для базы:
+Образ собирается в два этапа: сначала клиент через Vite и сервер через esbuild, затем в чистый `node:22-bookworm-slim` копируются собранные файлы и `node_modules` без dev-зависимостей.
 
 ```bash
 docker build -t call-calendar .
@@ -112,7 +137,7 @@ docker run --rm -p 3000:3000 -v call-calendar-data:/data call-calendar
 docker compose up --build
 ```
 
-Переменные окружения: `PORT` (по умолчанию `3000`), `DB_PATH` (по умолчанию `/data/calendar.db`). Схема БД создаётся при старте, если её ещё нет; демо-данные засеиваются только в пустую базу.
+Переменные окружения: `PORT` (по умолчанию `3000`), `DB_PATH` (по умолчанию `data/calendar.db`, в контейнере — `/data/calendar.db`). Схема БД создаётся при старте, если её ещё нет; демо-данные засеиваются только в пустую базу.
 
 ## Использование
 
