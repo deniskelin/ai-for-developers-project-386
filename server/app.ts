@@ -29,7 +29,8 @@ export function createApp(db: Db) {
   });
 
   const clientDir = path.resolve(import.meta.dirname, "../client");
-  if (existsSync(clientDir)) {
+  const hasClientBuild = existsSync(path.join(clientDir, "assets"));
+  if (hasClientBuild) {
     app.use(express.static(clientDir));
     app.get(/.*/, (_req, res) => {
       res.sendFile(path.join(clientDir, "index.html"));

@@ -58,7 +58,13 @@ try {
     );
   }
 
-  console.log("Smoke OK: /health и /api/meeting-types отвечают 200");
+  const page = await fetch(`http://127.0.0.1:${port}/`);
+  const html = await page.text();
+  if (page.status !== 200 || !html.includes('id="root"')) {
+    throw new Error("Собранный клиент не отдаётся на /");
+  }
+
+  console.log("Smoke OK: /health, /api/meeting-types и / отвечают 200");
 } catch (error) {
   console.error(error instanceof Error ? error.message : error);
   process.exitCode = 1;
