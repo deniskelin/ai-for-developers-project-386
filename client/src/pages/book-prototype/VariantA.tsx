@@ -23,7 +23,8 @@ type Props = {
 };
 
 export function VariantA({ type, days, state, onRetry }: Props) {
-  const [dayIndex, setDayIndex] = useState(0);
+  const firstBookableIndex = days.findIndex((item) => item.bookable);
+  const [dayIndex, setDayIndex] = useState(Math.max(firstBookableIndex, 0));
   const [startMin, setStartMin] = useState<number | null>(null);
   const [conflict, setConflict] = useState(false);
   const [booked, setBooked] = useState(false);
@@ -39,6 +40,10 @@ export function VariantA({ type, days, state, onRetry }: Props) {
   }
 
   const day = days[dayIndex] ?? days[0];
+  if (!day?.bookable) {
+    return <EmptyState />;
+  }
+
   const slotLabel =
     startMin !== null
       ? `${day.label}, ${formatMinutes(startMin)}–${formatMinutes(
@@ -53,6 +58,10 @@ export function VariantA({ type, days, state, onRetry }: Props) {
   };
 
   const selectDay = (index: number) => {
+    if (!days[index]?.bookable) {
+      return;
+    }
+
     setDayIndex(index);
     setStartMin(null);
     setConflict(false);
@@ -61,25 +70,43 @@ export function VariantA({ type, days, state, onRetry }: Props) {
 
   return (
     <div className="space-y-6">
-      <div className="flex gap-2 overflow-x-auto pb-2">
-        {days.map((item, index) => (
-          <button
-            key={item.date}
-            type="button"
-            onClick={() => selectDay(index)}
-            className={cn(
-              "min-w-16 shrink-0 rounded-lg border px-3 py-2 text-center transition-colors",
-              index === dayIndex
-                ? "border-primary bg-primary text-primary-foreground"
-                : "bg-background hover:bg-accent",
-            )}
-          >
-            <span className="block text-xs opacity-80">{item.weekday}</span>
-            <span className="block text-lg font-semibold">
-              {item.dayNumber}
-            </span>
-          </button>
-        ))}
+      <div className="space-y-2">
+        <div className="grid grid-cols-7 gap-1 text-center text-[10px] font-medium tracking-wide text-muted-foreground uppercase sm:gap-2">
+          {["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"].map((label) => (
+            <span key={label}>{label}</span>
+          ))}
+        </div>
+        <div className="grid grid-cols-7 gap-1 sm:gap-2">
+          {days.map((item, index) => {
+            const isSelected = index === dayIndex;
+
+            return (
+              <button
+                key={item.date}
+                type="button"
+                disabled={!item.bookable}
+                aria-disabled={!item.bookable}
+                title={item.unavailableReason ?? `${item.slots.length} слотов`}
+                onClick={() => selectDay(index)}
+                className={cn(
+                  "rounded-lg border px-1 py-2 text-center transition-colors",
+                  isSelected
+                    ? "border-primary bg-primary text-primary-foreground"
+                    : item.bookable
+                      ? "bg-background hover:bg-accent"
+                      : "cursor-not-allowed border-dashed bg-muted/40 text-muted-foreground/50",
+                )}
+              >
+                <span className="block text-[10px] uppercase opacity-80">
+                  {item.weekday}
+                </span>
+                <span className="block text-base font-semibold sm:text-lg">
+                  {item.dayNumber}
+                </span>
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">

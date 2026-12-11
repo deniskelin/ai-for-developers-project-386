@@ -4,6 +4,8 @@ export type MockDay = {
   dayNumber: string;
   label: string;
   slots: number[];
+  bookable: boolean;
+  unavailableReason: string | null;
 };
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -32,28 +34,35 @@ function capitalize(value: string): string {
 }
 
 /**
- * Демо-окно для прототипа: две рабочие недели, фиксированные даты,
- * часть слотов вырезана, чтобы были видны разрывы.
+ * Демо-окно для прототипа: все 14 дней, включая выходные.
+ * Выходные и один полностью занятый будний день неактивны.
  */
 export function createMockDays(): MockDay[] {
   const days: MockDay[] = [];
+  let workingDayIndex = 0;
 
   for (let offset = 0; offset < 14; offset += 1) {
     const date = new Date(FIRST_DAY + offset * DAY_MS);
     const weekdayIndex = date.getUTCDay();
-
-    if (weekdayIndex === 0 || weekdayIndex === 6) {
-      continue;
-    }
-
-    const dayIndex = days.length;
+    const isWeekend = weekdayIndex === 0 || weekdayIndex === 6;
     const slots: number[] = [];
 
-    for (let start = START_MIN; start + STEP <= END_MIN; start += STEP) {
-      if ((dayIndex + start / STEP) % 5 !== 0) {
-        slots.push(start);
+    if (!isWeekend) {
+      for (let start = START_MIN; start + STEP <= END_MIN; start += STEP) {
+        if ((workingDayIndex + start / STEP) % 5 !== 0) {
+          slots.push(start);
+        }
       }
+
+      // Один будний день полностью занят — показывает неактивное состояние.
+      if (workingDayIndex === 2) {
+        slots.length = 0;
+      }
+
+      workingDayIndex += 1;
     }
+
+    const bookable = !isWeekend && slots.length > 0;
 
     days.push({
       date: date.toISOString().slice(0, 10),
@@ -61,6 +70,12 @@ export function createMockDays(): MockDay[] {
       dayNumber: dayFormatter.format(date),
       label: capitalize(labelFormatter.format(date)),
       slots,
+      bookable,
+      unavailableReason: isWeekend
+        ? "Выходной"
+        : slots.length === 0
+          ? "Нет свободного времени"
+          : null,
     });
   }
 

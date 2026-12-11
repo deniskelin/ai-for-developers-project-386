@@ -31,8 +31,13 @@ export function VariantB({ type, days, state, onRetry }: Props) {
     return <ErrorState onRetry={onRetry} />;
   }
 
+  const bookableDays = days.filter((item) => item.bookable);
+  if (bookableDays.length === 0) {
+    return <EmptyState />;
+  }
+
   const selectedDay =
-    days.find((item) => item.date === selection?.date) ?? null;
+    bookableDays.find((item) => item.date === selection?.date) ?? null;
   const slotLabel =
     selectedDay && selection
       ? `${selectedDay.label}, ${formatMinutes(
@@ -48,7 +53,7 @@ export function VariantB({ type, days, state, onRetry }: Props) {
 
   return (
     <div className="space-y-10">
-      {days.map((day) => (
+      {bookableDays.map((day) => (
         <section key={day.date} className="space-y-3">
           <div className="flex items-baseline justify-between gap-4">
             <h2 className="text-lg font-semibold">{day.label}</h2>

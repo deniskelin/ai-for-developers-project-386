@@ -38,7 +38,12 @@ export function VariantC({ type, days, state, onRetry }: Props) {
     return <ErrorState onRetry={onRetry} />;
   }
 
-  const day = days[dayIndex] ?? days[0];
+  const bookableDays = days.filter((item) => item.bookable);
+  if (bookableDays.length === 0) {
+    return <EmptyState />;
+  }
+
+  const day = bookableDays[dayIndex] ?? bookableDays[0];
   const reset = () => {
     setStep(1);
     setStartMin(null);
@@ -78,7 +83,7 @@ export function VariantC({ type, days, state, onRetry }: Props) {
         <div className="space-y-3">
           <h2 className="text-xl font-semibold">Выберите день</h2>
           <div className="grid gap-2 sm:grid-cols-2">
-            {days.map((item, index) => (
+            {bookableDays.map((item, index) => (
               <button
                 key={item.date}
                 type="button"
