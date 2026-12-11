@@ -1,10 +1,10 @@
 import "@fontsource-variable/inter";
 import { Link, NavLink, Route, Routes } from "react-router";
-import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { BookPage } from "@/pages/BookPage";
 import { GuestPage } from "@/pages/GuestPage";
 import { LandingPage } from "@/pages/LandingPage";
+import { NotFoundPage } from "@/pages/NotFoundPage";
 import { OwnerPage } from "@/pages/OwnerPage";
 
 const navLinkClass = ({ isActive }: { isActive: boolean }) =>
@@ -37,17 +37,7 @@ export function App() {
           <Route path="/booking" element={<GuestPage />} />
           <Route path="/book/:typeId" element={<BookPage />} />
           <Route path="/owner" element={<OwnerPage />} />
-          <Route
-            path="*"
-            element={
-              <div className="space-y-4">
-                <p className="text-muted-foreground">Страница не найдена</p>
-                <Button variant="ghost" size="sm" asChild>
-                  <Link to="/">← На главную</Link>
-                </Button>
-              </div>
-            }
-          />
+          <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </main>
     </div>

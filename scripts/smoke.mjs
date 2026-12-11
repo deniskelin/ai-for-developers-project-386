@@ -27,6 +27,14 @@ async function request(pathname) {
   return { status: response.status, body: await response.json() };
 }
 
+async function assertClientPage(pathname) {
+  const response = await fetch(`http://127.0.0.1:${port}${pathname}`);
+  const html = await response.text();
+  if (response.status !== 200 || !html.includes('id="root"')) {
+    throw new Error(`Собранный клиент не отдаётся на ${pathname}`);
+  }
+}
+
 try {
   let health = null;
 
@@ -58,17 +66,8 @@ try {
     );
   }
 
-  const page = await fetch(`http://127.0.0.1:${port}/`);
-  const html = await page.text();
-  if (page.status !== 200 || !html.includes('id="root"')) {
-    throw new Error("Собранный клиент не отдаётся на /");
-  }
-
-  const bookingPage = await fetch(`http://127.0.0.1:${port}/booking`);
-  const bookingHtml = await bookingPage.text();
-  if (bookingPage.status !== 200 || !bookingHtml.includes('id="root"')) {
-    throw new Error("Собранный клиент не отдаётся на /booking");
-  }
+  await assertClientPage("/");
+  await assertClientPage("/booking");
 
   console.log(
     "Smoke OK: /health, /api/meeting-types, / и /booking отвечают 200",
