@@ -73,6 +73,25 @@ model CreateMeetingTypeRequest {
   durationMin: int32;
 }
 
+/** Свободный интервал внутри одного дня. */
+model Slot {
+  /** Начало в минутах от полуночи по Europe/Moscow. */
+  @minValue(0)
+  @maxValue(1440)
+  startMin: int32;
+
+  /** Конец в минутах от полуночи по Europe/Moscow. */
+  @minValue(0)
+  @maxValue(1440)
+  endMin: int32;
+}
+
+/** День, в котором есть хотя бы один свободный слот. */
+model SlotDay {
+  date: plainDate;
+  slots: Slot[];
+}
+
 model CreatedMeetingTypeResponse {
   @statusCode statusCode: 201;
   @body body: MeetingType;
@@ -112,6 +131,17 @@ model InternalErrorResponse {
   error: InternalErrorDetail;
 }
 
+model MeetingTypeNotFoundDetail {
+  code: ErrorCode.MEETING_TYPE_NOT_FOUND;
+  message: string;
+}
+
+@error
+model MeetingTypeNotFoundResponse {
+  @statusCode statusCode: 404;
+  error: MeetingTypeNotFoundDetail;
+}
+
 @route("/health")
 @get
 op health(): HealthStatus;
@@ -127,5 +157,21 @@ op createMeetingType(
 ):
   | CreatedMeetingTypeResponse
   | ValidationErrorResponse
+  | BadRequestResponse
+  | InternalErrorResponse;
+
+/**
+ * Свободные слоты типа встречи на ближайшие 14 дней.
+ * Кандидаты идут каждые 30 минут с 10:00, только по будням; слот должен
+ * целиком влезать до 18:00, прошедшие старты и пересечения с активными
+ * бронями любого типа исключены. Дни и слоты отсортированы по возрастанию.
+ */
+@route("/api/meeting-types/{id}/slots")
+@get
+op listSlots(
+  @path id: int32,
+):
+  | SlotDay[]
+  | MeetingTypeNotFoundResponse
   | BadRequestResponse
   | InternalErrorResponse;
