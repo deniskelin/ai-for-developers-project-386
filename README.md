@@ -73,6 +73,7 @@
 - **Бэкенд:** Node.js 22.24, Express 5 на TypeScript, ES-модули
 - **БД:** SQLite через `better-sqlite3` (файл на диске, один процесс)
 - **Валидация и типы:** Zod, общие схемы в `shared/` для клиента и сервера
+- **Контракт API:** TypeSpec в `api/`, сборка OpenAPI через `@typespec/openapi3`
 - **Сборка:** Vite для клиента, esbuild для сервера
 - **Проверки:** Biome (линтер и формат), `tsc --noEmit`, Vitest + supertest, дымовой тест
 - **Окружение:** mise фиксирует версии Node.js, hk и pitchfork
@@ -84,6 +85,7 @@
 client/         React + Vite + shadcn/ui
 server/         Express, SQLite, API
 shared/         Zod-схемы и общие типы
+api/            TypeSpec-контракт API
 tests/          Vitest + supertest
 scripts/        дымовой тест
 mise.toml       версии инструментов, задачи, демоны
@@ -112,13 +114,17 @@ mise run install      # npm-зависимости
 
 Разработка: `mise run dev` поднимает API и Vite демонами mise — `http://localhost:3000` и `http://localhost:5173` (`/api` проксируется на API). Состояние и остановка: `mise daemons ls`, `mise daemons logs`, `mise daemons stop`.
 
+## Контракт API
+
+Контракт описан на TypeSpec в `api/main.tsp`: общие модели, коды ошибок и эндпоинты. Проверка входит в `mise run check`, сборка OpenAPI — `npm run api:compile` (результат в `api/openapi/`, не коммитится).
+
 ## Проверки
 
 ```bash
 mise run check
 ```
 
-Команда запускает линтер, проверку типов, тесты, сборку и дымовой тест: собирает приложение, стартует сервер и проверяет ответы `/health`, `/api/meeting-types`, `/` и `/booking`. Ту же команду вызывает GitHub Actions на каждый push (`.github/workflows/ci.yml`).
+Команда запускает линтер, проверку TypeSpec-контракта, проверку типов, тесты, сборку и дымовой тест: собирает приложение, стартует сервер и проверяет ответы `/health`, `/api/meeting-types`, `/` и `/booking`. Ту же команду вызывает GitHub Actions на каждый push (`.github/workflows/ci.yml`).
 
 Git-хуки ставятся автоматически после `mise install`: `pre-commit` запускает `npm run check`, `commit-msg` проверяет формат коммита. Коммиты — [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `chore:` и т. д.). Правила проекта — в `AGENTS.md`.
 

@@ -12,6 +12,7 @@
 | `mise run check` | Все проверки: линтер, типы, тесты, дымовой тест |
 | `mise run lint` | Biome: линт и форматирование без правок |
 | `mise run typecheck` | `tsc --noEmit` |
+| `mise run api` | TypeSpec: проверка контракта API |
 | `mise run test` | Vitest |
 | `mise run smoke` | Сборка, запуск сервера и запросы `/health`, `/api`, `/`, `/booking` |
 | `mise run build` | Сборка клиента и сервера в `dist/` |
@@ -28,6 +29,8 @@ Git-хуки: `pre-commit` запускает `npm run check` (то же, что
 - `server/` — Express 5, REST под `/api`, SQLite через `better-sqlite3`.
   `server/app.ts` — приложение и маршруты, `server/db.ts` — схема и seed.
 - `shared/schema.ts` — Zod-схемы и общие типы клиента и сервера.
+- `api/` — TypeSpec-контракт API: модели, ошибки и OpenAPI-сборка.
+  `mise run api` проверяет контракт, `npm run api:compile` собирает OpenAPI.
 - `tests/` — Vitest + supertest.
 - `scripts/smoke.mjs` — дымовой тест собранного приложения.
 - `mise.toml` — версии инструментов, переменные окружения, задачи, демоны.

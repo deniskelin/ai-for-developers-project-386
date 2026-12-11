@@ -45,6 +45,10 @@ run = "npm run lint"
 description = "Проверка типов TypeScript"
 run = "npm run typecheck"
 
+[tasks.api]
+description = "Проверить контракт API на TypeSpec"
+run = "npm run api:check"
+
 [tasks.test]
 description = "Юнит- и интеграционные тесты"
 run = "npm run test"

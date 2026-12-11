@@ -16,6 +16,9 @@ coverage/
 .env.*
 !.env.example
 
+# TypeSpec
+api/openapi/
+
 # ОС и редакторы
 .DS_Store
 Thumbs.db
