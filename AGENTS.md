@@ -13,7 +13,7 @@
 | `mise run lint` | Biome: линт и форматирование без правок |
 | `mise run typecheck` | `tsc --noEmit` |
 | `mise run test` | Vitest |
-| `mise run smoke` | Сборка + запуск сервера + запрос `/health` |
+| `mise run smoke` | Сборка, запуск сервера и запросы `/health`, `/api`, `/` |
 | `mise run build` | Сборка клиента и сервера в `dist/` |
 | `mise run hooks` | Устанавливает git-хуки hk |
 
@@ -46,4 +46,4 @@ Europe/Moscow. Занятость проверяется по пересечен
   `package-lock.json`. Не запускайте `npm install <pkg>` без фиксации версии.
 - Не редактируйте `.github/workflows/hexlet-check.yml`.
 - Полный сценарий бронирования и его тесты добавляются по мере реализации
-  функций; сейчас в `check` входит только дымовой тест.
+  функций; сейчас `check` включает базовые тесты API и дымовой тест.
