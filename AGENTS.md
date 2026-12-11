@@ -38,6 +38,23 @@ Europe/Moscow. Занятость проверяется по пересечен
 встречи. SQLite работает в одном процессе, данные — в `DB_PATH`
 (`data/calendar.db`, в Docker — `/data/calendar.db`).
 
+## Agent skills
+
+### Issue tracker
+
+Задачи живут в GitHub Issues этого репозитория, работаем через `gh`.
+См. `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Дефолтные пять ролей: `needs-triage`, `needs-info`, `ready-for-agent`,
+`ready-for-human`, `wontfix`. См. `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: `GLOSSARY.md` и `docs/adr/` в корне.
+См. `docs/agents/domain.md`.
+
 ## Правила
 
 - Коммиты — Conventional Commits: `feat:`, `fix:`, `chore:`, `docs:`, `test:`,
