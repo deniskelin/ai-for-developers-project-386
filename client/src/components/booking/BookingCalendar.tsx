@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/card";
 import {
   formatDayNumber,
+  formatDays,
   formatLongDate,
   monthGrid,
   monthLabel,
@@ -264,7 +265,7 @@ export function BookingCalendar({
           <CardHeader>
             <CardTitle>Выберите время</CardTitle>
             <CardDescription>
-              Свободные слоты на ближайшие {BOOKING_WINDOW_DAYS} дней.
+              Свободные слоты на ближайшие {formatDays(BOOKING_WINDOW_DAYS)}.
             </CardDescription>
           </CardHeader>
           <CardContent>

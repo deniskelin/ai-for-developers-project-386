@@ -104,13 +104,13 @@ describe("владелец: список и отмена", () => {
   });
 
   it("сохраняет брони за пределами окна бронирования", async () => {
-    insertBooking(db, { date: "2027-01-20", startMin: 600, endMin: 630 });
+    insertBooking(db, { date: "2026-12-28", startMin: 600, endMin: 630 });
 
     const response = await request(app).get("/api/bookings");
 
     expect(
       response.body.some(
-        (booking: { date: string }) => booking.date === "2027-01-20",
+        (booking: { date: string }) => booking.date === "2026-12-28",
       ),
     ).toBe(true);
   });

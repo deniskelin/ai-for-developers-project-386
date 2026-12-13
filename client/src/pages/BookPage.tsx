@@ -7,7 +7,7 @@ import { BookingConfirmation } from "@/components/booking/BookingConfirmation";
 import { MessageCard } from "@/components/message-card";
 import { Button } from "@/components/ui/button";
 import { fetchMeetingTypes, fetchSlots } from "@/lib/api";
-import { CALENDAR_CELLS } from "@/lib/dates";
+import { CALENDAR_CELLS, formatDays } from "@/lib/dates";
 import { errorMessage } from "@/lib/errors";
 
 export function BookPage() {
@@ -181,7 +181,9 @@ export function BookPage() {
           !hasAvailableSlots ? (
             <MessageCard
               title="Свободного времени нет"
-              description={`На ближайшие ${BOOKING_WINDOW_DAYS} дней все слоты заняты. Попробуйте заглянуть позже.`}
+              description={`На ближайшие ${formatDays(
+                BOOKING_WINDOW_DAYS,
+              )} все слоты заняты. Попробуйте заглянуть позже.`}
               actionLabel="Обновить"
               onAction={reloadSlots}
             />

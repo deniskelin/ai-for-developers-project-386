@@ -12,6 +12,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { fetchMeetingTypes } from "@/lib/api";
+import { formatDays } from "@/lib/dates";
 
 export function GuestPage() {
   const [types, setTypes] = useState<MeetingType[] | null>(null);
@@ -37,7 +38,7 @@ export function GuestPage() {
         </h1>
         <p className="text-muted-foreground">
           Запись без регистрации. Свободные слоты — на ближайшие{" "}
-          {BOOKING_WINDOW_DAYS} дней.
+          {formatDays(BOOKING_WINDOW_DAYS)}.
         </p>
       </div>
 

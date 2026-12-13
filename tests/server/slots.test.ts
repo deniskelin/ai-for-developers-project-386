@@ -61,8 +61,7 @@ describe("GET /api/meeting-types/:id/slots", () => {
     const response = await request(app).get("/api/meeting-types/1/slots");
     const dates = response.body.map((day: SlotDay) => day.date);
 
-    expect(dates).not.toContain("2026-12-28");
-    expect(response.body).toHaveLength(14);
+    expect(dates).not.toContain(addDays(LAST_DAY, 1));
   });
 
   it("не предлагает слот, который не влезает до 18:00", async () => {

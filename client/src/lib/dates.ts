@@ -96,6 +96,25 @@ export function formatBookingDuration(
   return `${slot.endMin - slot.startMin} мин`;
 }
 
+export function formatDays(days: number): string {
+  const mod100 = days % 100;
+  const mod10 = days % 10;
+
+  if (mod100 >= 11 && mod100 <= 14) {
+    return `${days} дней`;
+  }
+
+  if (mod10 === 1) {
+    return `${days} день`;
+  }
+
+  if (mod10 >= 2 && mod10 <= 4) {
+    return `${days} дня`;
+  }
+
+  return `${days} дней`;
+}
+
 export function formatBookingWhen(slot: SlotRange): string {
   return `${formatLongDate(slot.date)}, ${formatSlotRange(slot)}`;
 }

@@ -3,6 +3,7 @@ import { CalendarDays, Check, Clock } from "lucide-react";
 import { Link } from "react-router";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { formatDays } from "@/lib/dates";
 
 const steps = [
   {
@@ -11,7 +12,9 @@ const steps = [
   },
   {
     title: "Выберите свободное время",
-    description: `Показываем только свободные слоты на ближайшие ${BOOKING_WINDOW_DAYS} дней.`,
+    description: `Показываем только свободные слоты на ближайшие ${formatDays(
+      BOOKING_WINDOW_DAYS,
+    )}.`,
   },
   {
     title: "Подтвердите бронь",
@@ -20,7 +23,7 @@ const steps = [
 ];
 
 const keyFacts = [
-  { icon: CalendarDays, text: `${BOOKING_WINDOW_DAYS} дней вперёд` },
+  { icon: CalendarDays, text: `${formatDays(BOOKING_WINDOW_DAYS)} вперёд` },
   { icon: Clock, text: "Будни, 10:00–18:00" },
   { icon: Check, text: "Без регистрации" },
 ];
@@ -34,8 +37,8 @@ export function LandingPage() {
         </h1>
         <p className="max-w-2xl text-lg text-muted-foreground">
           Выберите тип встречи и свободное время на ближайшие{" "}
-          {BOOKING_WINDOW_DAYS} дней. Встречи проходят по будням с 10:00 до
-          18:00.
+          {formatDays(BOOKING_WINDOW_DAYS)}. Встречи проходят по будням с 10:00
+          до 18:00.
         </p>
         <Button asChild size="lg">
           <Link to="/booking">Записаться на встречу</Link>

@@ -1,5 +1,5 @@
 import type { Slot, SlotDay, SlotRange } from "../shared/schema";
-import { addDays, BOOKING_WINDOW_DAYS, isWeekend } from "../shared/time";
+import { addDays, isWeekend } from "../shared/time";
 import type { Db } from "./db";
 import { isPastStart, slotStarts } from "./schedule";
 import { bookingWindow } from "./time";
@@ -24,15 +24,15 @@ export function getActiveIntervals(
 
 export function buildSlotDays(params: {
   today: string;
+  lastDay: string;
   nowMinutes: number;
   durationMin: number;
   bookings: BookingInterval[];
 }): SlotDay[] {
-  const { today, nowMinutes, durationMin, bookings } = params;
+  const { today, lastDay, nowMinutes, durationMin, bookings } = params;
   const days: SlotDay[] = [];
 
-  for (let offset = 0; offset < BOOKING_WINDOW_DAYS; offset += 1) {
-    const date = addDays(today, offset);
+  for (let date = today; date <= lastDay; date = addDays(date, 1)) {
     const slots: Slot[] = [];
 
     if (!isWeekend(date)) {
@@ -70,6 +70,7 @@ export function getSlotsForType(
 
   return buildSlotDays({
     today,
+    lastDay,
     nowMinutes,
     durationMin,
     bookings: getActiveIntervals(db, today, lastDay),
