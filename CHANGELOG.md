@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.0](https://github.com/deniskelin/ai-for-developers-project-386/compare/v0.3.0...v0.4.0) (2026-12-13)
+
+
+### Features
+
+* apply minimal design with dark theme ([#25](https://github.com/deniskelin/ai-for-developers-project-386/issues/25)) ([3efb925](https://github.com/deniskelin/ai-for-developers-project-386/commit/3efb925afc6cc603e196da3f23463cbea2b8ffc0)), closes [#24](https://github.com/deniskelin/ai-for-developers-project-386/issues/24)
+
 ## [0.3.0](https://github.com/deniskelin/ai-for-developers-project-386/compare/v0.2.0...v0.3.0) (2026-12-13)
 
 
