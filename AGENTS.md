@@ -14,7 +14,7 @@
 | `mise run typecheck` | `tsc --noEmit` |
 | `mise run api` | TypeSpec: проверка контракта API |
 | `mise run test` | Vitest |
-| `mise run smoke` | Сборка, запуск сервера и запросы `/health`, `/api`, `/`, `/booking` |
+| `mise run smoke` | Сборка, запуск сервера и сценарий записи: тип → слот → бронь → отмена, плюс `/health`, `/` и `/booking` |
 | `mise run build` | Сборка клиента и сервера в `dist/` |
 | `mise run hooks` | Устанавливает git-хуки hk |
 
@@ -27,7 +27,9 @@ Git-хуки: `pre-commit` запускает `npm run check` (то же, что
 - `client/` — React + Vite + Tailwind + shadcn/ui. Роуты: `/`, `/booking`,
   `/book/:typeId`, `/owner`.
 - `server/` — Express 5, REST под `/api`, SQLite через `better-sqlite3`.
-  `server/app.ts` — приложение и маршруты, `server/db.ts` — схема и seed.
+  `server/app.ts` — приложение и маршруты, `server/db.ts` — схема и seed,
+  `server/time.ts` — московское время и окно бронирования, `server/slots.ts` —
+  генерация слотов, `server/bookings.ts` — создание, список и отмена броней.
 - `shared/schema.ts` — Zod-схемы и общие типы клиента и сервера.
 - `api/` — TypeSpec-контракт API: модели, ошибки и OpenAPI-сборка.
   `mise run api` проверяет контракт, `npm run api:compile` собирает OpenAPI.
@@ -66,4 +68,5 @@ Single-context: `GLOSSARY.md` и `docs/adr/` в корне.
   `package-lock.json`. Не запускайте `npm install <pkg>` без фиксации версии.
 - Не редактируйте `.github/workflows/hexlet-check.yml`.
 - Полный сценарий бронирования и его тесты добавляются по мере реализации
-  функций; сейчас `check` включает базовые тесты API и дымовой тест.
+  функций; сейчас `check` включает API-интеграционные тесты и дымовой сценарий
+  записи.

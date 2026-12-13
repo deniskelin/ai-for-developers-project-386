@@ -124,7 +124,7 @@ mise run install      # npm-зависимости
 mise run check
 ```
 
-Команда запускает линтер, проверку TypeSpec-контракта, проверку типов, тесты, сборку и дымовой тест: собирает приложение, стартует сервер и проверяет ответы `/health`, `/api/meeting-types`, `/` и `/booking`. Ту же команду вызывает GitHub Actions на каждый push (`.github/workflows/ci.yml`).
+Команда запускает линтер, проверку TypeSpec-контракта, проверку типов, тесты, сборку и дымовой тест: собирает приложение, стартует сервер, проходит сценарий записи (создание типа → слот → бронь → отмена) и проверяет `/health`, `/` и `/booking`. Ту же команду вызывает GitHub Actions на каждый push (`.github/workflows/ci.yml`).
 
 Git-хуки ставятся автоматически после `mise install`: `pre-commit` запускает `npm run check`, `commit-msg` проверяет формат коммита. Коммиты — [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `chore:` и т. д.). Правила проекта — в `AGENTS.md`.
 

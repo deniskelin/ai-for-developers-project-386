@@ -57,6 +57,10 @@ export const createBookingSchema = z.object({
 
 export type CreateBookingInput = z.infer<typeof createBookingSchema>;
 
+export const bookingStatusSchema = z.enum(["active", "cancelled"]);
+
+export type BookingStatus = z.infer<typeof bookingStatusSchema>;
+
 export const errorCodeSchema = z.enum([
   "VALIDATION_ERROR",
   "BAD_REQUEST",

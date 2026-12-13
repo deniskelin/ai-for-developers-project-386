@@ -22,9 +22,17 @@ child.stderr.on("data", (chunk) => {
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-async function request(pathname) {
-  const response = await fetch(`http://127.0.0.1:${port}${pathname}`);
+async function request(pathname, options) {
+  const response = await fetch(`http://127.0.0.1:${port}${pathname}`, options);
   return { status: response.status, body: await response.json() };
+}
+
+function postJson(pathname, body) {
+  return request(pathname, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
 }
 
 async function assertClientPage(pathname) {
@@ -66,12 +74,81 @@ try {
     );
   }
 
+  const createdType = await postJson("/api/meeting-types", {
+    title: "Smoke-встреча",
+    description: "Проверка собранного приложения",
+    durationMin: 30,
+  });
+  if (createdType.status !== 201 || typeof createdType.body.id !== "number") {
+    throw new Error(
+      `Не удалось создать тип встречи: ${JSON.stringify(createdType)}`,
+    );
+  }
+
+  const slots = await request(
+    `/api/meeting-types/${createdType.body.id}/slots`,
+  );
+  if (
+    slots.status !== 200 ||
+    !Array.isArray(slots.body) ||
+    slots.body.length === 0
+  ) {
+    throw new Error(`Не удалось получить слоты: ${JSON.stringify(slots)}`);
+  }
+
+  const day = slots.body.at(-1);
+  const slot = day.slots[0];
+  if (!slot) {
+    throw new Error(`В последнем дне нет слотов: ${JSON.stringify(day)}`);
+  }
+
+  const booking = await postJson("/api/bookings", {
+    meetingTypeId: createdType.body.id,
+    date: day.date,
+    startMin: slot.startMin,
+    guestName: "Smoke",
+    guestContact: "smoke@example.com",
+    comment: "",
+  });
+  if (booking.status !== 201 || booking.body.status !== "active") {
+    throw new Error(`Не удалось создать бронь: ${JSON.stringify(booking)}`);
+  }
+
+  const ownerList = await request("/api/bookings");
+  if (
+    ownerList.status !== 200 ||
+    !ownerList.body.some((item) => item.id === booking.body.id)
+  ) {
+    throw new Error(
+      `Бронь не появилась у владельца: ${JSON.stringify(ownerList)}`,
+    );
+  }
+
+  const cancelled = await postJson(
+    `/api/bookings/${booking.body.id}/cancel`,
+    {},
+  );
+  if (cancelled.status !== 200 || cancelled.body.status !== "cancelled") {
+    throw new Error(`Не удалось отменить бронь: ${JSON.stringify(cancelled)}`);
+  }
+
+  const afterCancel = await request("/api/bookings");
+  if (afterCancel.body.some((item) => item.id === booking.body.id)) {
+    throw new Error("Отменённая бронь осталась в списке владельца");
+  }
+
+  const slotsAfterCancel = await request(
+    `/api/meeting-types/${createdType.body.id}/slots`,
+  );
+  const sameDay = slotsAfterCancel.body.find((item) => item.date === day.date);
+  if (!sameDay?.slots.some((item) => item.startMin === slot.startMin)) {
+    throw new Error("Слот не вернулся после отмены");
+  }
+
   await assertClientPage("/");
   await assertClientPage("/booking");
 
-  console.log(
-    "Smoke OK: /health, /api/meeting-types, / и /booking отвечают 200",
-  );
+  console.log("Smoke OK: сценарий записи, /health, / и /booking отвечают 200");
 } catch (error) {
   console.error(error instanceof Error ? error.message : error);
   process.exitCode = 1;
