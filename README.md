@@ -75,7 +75,7 @@
 - **Валидация и типы:** Zod, общие схемы в `shared/` для клиента и сервера
 - **Контракт API:** TypeSpec в `api/`; из него собираются OpenAPI (`@typespec/openapi3`) и типизированный клиентский SDK (`@hey-api/openapi-ts`)
 - **Сборка:** Vite для клиента, esbuild для сервера
-- **Проверки:** Biome (линтер и формат), `tsc --noEmit`, Vitest (API на supertest, клиент на Testing Library + jsdom), дымовой тест
+- **Проверки:** Biome (линтер и формат), `tsc --noEmit`, Vitest (API на supertest, клиент на Testing Library + jsdom), дымовой тест, браузерный E2E на Playwright с Chromium
 - **Окружение:** mise фиксирует версии Node.js, hk и pitchfork
 - **Контейнеризация:** Docker, multi-stage сборка на `node:22-bookworm-slim`, `docker compose`
 
@@ -88,6 +88,7 @@ shared/         Zod-схемы и общие типы
 api/            TypeSpec-контракт API и собранный OpenAPI
 tests/server/   API-тесты на supertest
 tests/client/   Клиентские тесты на Testing Library
+tests/e2e/      Браузерный E2E на Playwright: запись и конфликт
 scripts/        дымовой тест и проверка артефактов контракта
 mise.toml       версии инструментов, задачи, демоны
 hk.pkl          git-хуки
@@ -112,8 +113,10 @@ hk.pkl          git-хуки
 git clone https://github.com/deniskelin/ai-for-developers-project-386.git
 cd ai-for-developers-project-386
 mise install          # Node.js 22.24, hk, pitchfork
-mise run install      # npm-зависимости
+mise run install      # npm-зависимости и Chromium для Playwright
 ```
+
+`mise run install` — это `npm ci` плюс `npx playwright install chromium`: браузер не скачивается при `npm ci` (в `.npmrc` включён `ignore-scripts`), а без него не пройдёт ни E2E, ни `pre-commit`. Если браузер снесли или нужны системные библиотеки (Linux, CI), есть отдельная задача `mise run e2e:install` (`npx playwright install --with-deps chromium`).
 
 Разработка: `mise run dev` поднимает API и Vite демонами mise — `http://localhost:3000` и `http://localhost:5173` (`/api` проксируется на API). Состояние и остановка: `mise daemons ls`, `mise daemons logs`, `mise daemons stop`.
 
@@ -137,9 +140,9 @@ mise run api:generate
 mise run check
 ```
 
-Команда запускает линтер, проверку и перегенерацию артефактов контракта, проверку типов, тесты, сборку и дымовой тест: собирает приложение, стартует сервер, проходит сценарий записи (создание типа → слот → бронь → отмена) и проверяет `/health`, `/` и `/booking`. Ту же команду вызывает GitHub Actions на каждый push (`.github/workflows/ci.yml`). Для чистой установки зависимостей — `mise run ci`.
+Команда запускает линтер, проверку и перегенерацию артефактов контракта, проверку типов, тесты, сборку, дымовой тест и браузерный E2E. Дымовой тест собирает приложение, стартует сервер, проходит сценарий записи (создание типа → слот → бронь → отмена) и проверяет `/health`, `/` и `/booking`. E2E (`tests/e2e`) — Playwright с Chromium: поднимает собранный сервер на свободном порту (случайный из 4000–4999, `E2E_PORT` переопределяет) с базой в памяти и проходит два сценария в настоящем браузере — гость записывается и видит подтверждение, а занятый слот даёт конфликт и возврат к выбору времени; ответы API не подменяются. Ту же команду вызывает GitHub Actions на каждый push (`.github/workflows/ci.yml`), там Chromium ставится до проверок. Для чистой установки зависимостей — `mise run ci`.
 
-Git-хуки ставятся автоматически после `mise install`: `pre-commit` запускает `npm run check`, `commit-msg` проверяет формат коммита. Коммиты — [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `chore:` и т. д.). Правила проекта — в `AGENTS.md`.
+Git-хуки ставятся автоматически после `mise install`: `pre-commit` запускает `npm run check` — значит, и E2E; поэтому на свежем клоне сначала `mise run install`, иначе хуку не хватит Chromium. `commit-msg` проверяет формат коммита. Коммиты — [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `chore:` и т. д.). Правила проекта — в `AGENTS.md`.
 
 ## Релизы
 

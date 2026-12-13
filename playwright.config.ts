@@ -1,6 +1,25 @@
 import { defineConfig, devices } from "@playwright/test";
 
-const PORT = Number(process.env.E2E_PORT ?? 4391);
+/**
+ * Порт не фиксирован: по умолчанию случайный из 4000–4999, чтобы прогон не
+ * упирался в занятый порт. `E2E_PORT` переопределяет выбор.
+ */
+function pickPort(): number {
+  const fromEnv = process.env.E2E_PORT;
+
+  if (fromEnv) {
+    return Number(fromEnv);
+  }
+
+  const port = 4_000 + Math.floor(Math.random() * 1_000);
+
+  // Воркеры наследуют окружение раннера, поэтому порт один на весь прогон.
+  process.env.E2E_PORT = String(port);
+
+  return port;
+}
+
+const PORT = pickPort();
 const BASE_URL = `http://127.0.0.1:${PORT}`;
 
 export default defineConfig({

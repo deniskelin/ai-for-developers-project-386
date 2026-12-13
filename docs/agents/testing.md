@@ -38,7 +38,9 @@ SQLite (`:memory:`). Два сценария: запись гостя до по�
 занятого слота. Ответы API бронирования не подменяются: состояние готовится
 настоящим `POST /api/bookings`, дни и слоты берутся из UI и реального
 `GET /api/meeting-types/:id/slots`. Конфигурация — `playwright.config.ts`,
-запуск — `mise run e2e`, браузер ставится `mise run e2e:install`.
+запуск — `mise run e2e`; порт по умолчанию случайный из 4000–4999 и
+переопределяется `E2E_PORT`. Chromium ставит `mise run install`; отдельно, с
+системными библиотеками, — `mise run e2e:install`.
 
 ## Цикл
 

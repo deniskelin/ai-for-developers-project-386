@@ -38,12 +38,18 @@ export class ApiError extends Error {
 }
 
 /** SPA и API живут на одном origin: запросы идут на текущий адрес приложения. */
-const baseUrl = typeof window === "undefined" ? "" : window.location.origin;
+const baseUrl = window.location.origin;
 
 client.setConfig({ baseUrl });
 
-type SdkResult = {
-  data?: unknown;
+/**
+ * Срез результата SDK, который нужен адаптеру. `data` типизирован, поэтому
+ * сгенерированный тип ответа попадает в вывод типов, а не стирается: если DTO
+ * в контракте разойдётся с доменным типом из `@shared/schema`, `tsc` упадёт на
+ * возвращаемом типе экспортируемой функции.
+ */
+type SdkResult<T> = {
+  data?: T;
   error?: unknown;
   response?: Response;
 };
@@ -64,7 +70,7 @@ function isApiErrorResponse(value: unknown): value is ApiErrorResponse {
   return typeof detail.message === "string";
 }
 
-function toApiError({ error, response }: SdkResult): ApiError {
+function toApiError<T>({ error, response }: SdkResult<T>): ApiError {
   if (!response) {
     return new ApiError(0, null, "Не удалось связаться с сервером");
   }
@@ -76,14 +82,22 @@ function toApiError({ error, response }: SdkResult): ApiError {
   );
 }
 
-async function dataOrThrow<T>(call: Promise<SdkResult>): Promise<T> {
-  const result = await call;
+async function dataOrThrow<T>(call: Promise<SdkResult<T>>): Promise<T> {
+  const { data, error, response } = await call;
 
-  if (result.error !== undefined || !result.response?.ok) {
-    throw toApiError(result);
+  if (error !== undefined || !response?.ok) {
+    throw toApiError({ error, response });
   }
 
-  return result.data as T;
+  if (data === undefined) {
+    throw new ApiError(
+      response.status,
+      null,
+      "Сервер ответил без данных. Повторите попытку.",
+    );
+  }
+
+  return data;
 }
 
 export function fetchMeetingTypes(): Promise<MeetingType[]> {

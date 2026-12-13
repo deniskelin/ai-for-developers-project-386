@@ -17,8 +17,8 @@ enter = { task = "install" }
 postinstall = { task = "hooks" }
 
 [tasks.install]
-description = "Установить npm-зависимости"
-run = "npm ci"
+description = "Установить npm-зависимости и Chromium для Playwright"
+run = "npm ci && npx playwright install chromium"
 sources = ["package.json", "package-lock.json"]
 outputs = ["node_modules/.package-lock.json"]
 
@@ -76,15 +76,15 @@ depends = ["build"]
 run = "npm run e2e"
 
 [tasks."e2e:install"]
-description = "Установить браузер Chromium для Playwright (npm ci браузер не ставит)"
-run = "npx playwright install chromium"
+description = "Поставить Chromium отдельно: зависимости с системными библиотеками (как в CI)"
+run = "npx playwright install --with-deps chromium"
 
 [tasks.check]
 description = "Все проверки: линтер, артефакты контракта, типы, тесты, дымовой тест, E2E"
 run = "npm run check"
 
 [tasks.ci]
-description = "Поставить зависимости и прогнать все проверки (для CI; браузер ставится отдельным шагом)"
+description = "Поставить зависимости и прогнать все проверки (как в CI; Chromium ставит install)"
 depends = ["install"]
 run = "npm run check"
 

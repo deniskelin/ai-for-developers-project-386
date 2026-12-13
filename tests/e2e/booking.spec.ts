@@ -1,4 +1,5 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Locator, type Page, test } from "@playwright/test";
+import { formatTimeOfDay } from "../../shared/time";
 
 type SlotDay = {
   date: string;
@@ -7,14 +8,17 @@ type SlotDay = {
 
 type MeetingType = { id: number; title: string };
 
+const DURATION_MIN = 30;
+
 function uniqueTitle(prefix: string): string {
   return `${prefix} ${Date.now().toString(36)}${Math.floor(
     Math.random() * 1_000,
   )}`;
 }
 
-function timeLabel(minutes: number): string {
-  return `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, "0")}`;
+/** Кнопки дней календаря с доступными слотами: имя содержит «слотов». */
+function availableDayButtons(page: Page): Locator {
+  return page.getByRole("button", { name: /слотов/ });
 }
 
 async function createMeetingTypeThroughOwnerUi(
@@ -23,7 +27,9 @@ async function createMeetingTypeThroughOwnerUi(
 ): Promise<void> {
   await page.goto("/owner?tab=types");
   await page.getByLabel("Название", { exact: true }).fill(typeTitle);
-  await page.getByLabel("Длительность", { exact: true }).selectOption("30");
+  await page
+    .getByLabel("Длительность", { exact: true })
+    .selectOption(String(DURATION_MIN));
   await page
     .getByLabel("Описание", { exact: true })
     .fill("Сквозной сценарий Playwright: гость записывается на встречу.");
@@ -47,7 +53,7 @@ async function openBookingPageForType(
 }
 
 async function selectLastAvailableDay(page: Page): Promise<void> {
-  const availableDays = page.getByRole("button", { name: /слотов/ });
+  const availableDays = availableDayButtons(page);
 
   await expect(availableDays.first()).toBeVisible();
 
@@ -112,7 +118,7 @@ test("занятый слот даёт понятное сообщение и в
       title: typeTitle,
       description:
         "Слот занимают настоящим запросом между выбором и отправкой.",
-      durationMin: 30,
+      durationMin: DURATION_MIN,
     },
   });
 
@@ -136,13 +142,13 @@ test("занятый слот даёт понятное сообщение и в
 
   await page.goto(`/book/${type.id}`);
 
-  const dayButtons = page.getByRole("button", { name: /слотов/ });
+  const dayButtons = availableDayButtons(page);
 
   await expect(dayButtons.first()).toBeVisible();
   expect(await dayButtons.count()).toBe(availableDays.length);
   await selectLastAvailableDay(page);
 
-  const slotTime = timeLabel(slot.startMin);
+  const slotTime = formatTimeOfDay(slot.startMin);
 
   await page.getByRole("button", { name: slotTime, exact: true }).click();
   await fillGuestForm(page, guestName);

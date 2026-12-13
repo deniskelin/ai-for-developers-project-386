@@ -12,6 +12,17 @@ import { jsonResponse } from "./helpers";
 
 const origin = window.location.origin;
 
+function bookingInput(): CreateBookingInput {
+  return {
+    meetingTypeId: 1,
+    date: "2026-12-14",
+    startMin: 600,
+    guestName: "Анна",
+    guestContact: "anna@example.com",
+    comment: "",
+  };
+}
+
 const meetingType: MeetingType = {
   id: 1,
   title: "Знакомство",
@@ -86,14 +97,7 @@ describe("клиент API", () => {
   });
 
   it("отправляет бронь JSON-телом", async () => {
-    const input: CreateBookingInput = {
-      meetingTypeId: 1,
-      date: "2026-12-14",
-      startMin: 600,
-      guestName: "Анна",
-      guestContact: "anna@example.com",
-      comment: "",
-    };
+    const input = bookingInput();
 
     stubFetch(async (request) => {
       expect(new URL(request.url).pathname).toBe("/api/bookings");
@@ -160,14 +164,7 @@ describe("ошибки API", () => {
   });
 
   it("сохраняет поля ошибки валидации", async () => {
-    const input: CreateBookingInput = {
-      meetingTypeId: 1,
-      date: "2026-12-14",
-      startMin: 600,
-      guestName: "Анна",
-      guestContact: "anna@example.com",
-      comment: "",
-    };
+    const input = bookingInput();
 
     stubFetch(() =>
       jsonResponse(
