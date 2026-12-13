@@ -79,6 +79,21 @@ describe("POST /api/bookings", () => {
     expect(response.body.error.code).toBe("SLOT_CONFLICT");
   });
 
+  it("отдаёт 409, когда 30-минутная встреча попадает в середину 60-минутной", async () => {
+    const hourTypeId = await createType(app, 60);
+    await request(app)
+      .post("/api/bookings")
+      .send(bookingBody({ meetingTypeId: hourTypeId, startMin: 600 }));
+
+    const halfHourTypeId = await createType(app, 30);
+    const response = await request(app)
+      .post("/api/bookings")
+      .send(bookingBody({ meetingTypeId: halfHourTypeId, startMin: 630 }));
+
+    expect(response.status).toBe(409);
+    expect(response.body.error.code).toBe("SLOT_CONFLICT");
+  });
+
   it("отклоняет выходной", async () => {
     const response = await request(app)
       .post("/api/bookings")
