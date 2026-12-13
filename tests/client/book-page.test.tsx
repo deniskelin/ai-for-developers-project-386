@@ -5,7 +5,7 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { BookPage } from "@/pages/BookPage";
-import { jsonResponse } from "./helpers";
+import { jsonResponse, requestPath } from "./helpers";
 
 const meetingType: MeetingType = {
   id: 1,
@@ -51,7 +51,7 @@ function stubApi({
   let slotRequests = 0;
 
   const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
-    const url = String(input);
+    const url = requestPath(input);
 
     if (url === "/api/meeting-types") {
       return jsonResponse([meetingType]);

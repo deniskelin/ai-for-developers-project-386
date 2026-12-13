@@ -136,6 +136,28 @@ describe("GET /api/meeting-types/:id/slots", () => {
     expect(starts).toContain(870);
   });
 
+  it("не предлагает 630 в слотах 30-минутного типа под 60-минутной бронью", async () => {
+    const hourTypeId = await createType(app, 60);
+    const halfHourTypeId = await createType(app, 30);
+    insertBooking(db, {
+      meetingTypeId: hourTypeId,
+      date: FIRST_DAY,
+      startMin: 600,
+      endMin: 660,
+    });
+
+    const response = await request(app).get(
+      `/api/meeting-types/${halfHourTypeId}/slots`,
+    );
+    const starts = dayAt(response.body, FIRST_DAY).slots.map(
+      (slot: { startMin: number }) => slot.startMin,
+    );
+
+    expect(starts).not.toContain(600);
+    expect(starts).not.toContain(630);
+    expect(starts).toContain(660);
+  });
+
   it("не учитывает отменённые брони", async () => {
     insertBooking(db, {
       date: "2026-12-14",

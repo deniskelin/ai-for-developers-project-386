@@ -5,8 +5,8 @@
 
 - `tests/server/**/*.test.ts` — `environment: "node"`, HTTP через supertest
   против реального Express-приложения и временной SQLite.
-- `tests/client/**/*.test.tsx` — `environment: "jsdom"`, React Testing Library.
-  Docblock `@vitest-environment` в клиентских тестах не нужен.
+- `tests/client/**/*.test.{ts,tsx}` — `environment: "jsdom"`, React Testing
+  Library. Docblock `@vitest-environment` в клиентских тестах не нужен.
 
 ## Где проходит шов
 
@@ -21,12 +21,26 @@
 ## Границы и моки
 
 Мокается только системная граница — глобальный `fetch`. `client/src/lib/api.ts`
-остаётся настоящим, поэтому тест проходит реальный разбор ошибок и полей.
-Внутренние модули (`@/lib/api`, хуки, компоненты) не мокаются: тест не должен
-ломаться от рефакторинга без изменения поведения.
+(адаптер над сгенерированным SDK) остаётся настоящим, поэтому тест проходит
+реальный разбор ошибок и полей: SDK вызывает `fetch` с `Request`, адаптер
+сводит тело ответа и `Response` обратно в `ApiError`. Внутренние модули
+(`@/lib/api`, сгенерированный SDK, хуки, компоненты) не мокаются: тест не
+должен ломаться от рефакторинга без изменения поведения.
 
 Ответы `fetch` собираются хелпером `tests/client/helpers.ts` (`jsonResponse`),
-а не через `Response` из jsdom.
+а путь запроса извлекается через `requestPath` — `fetch` получает `Request`,
+а не строку.
+
+## Браузерный шов
+
+`tests/e2e` — Playwright с Chromium против собранного Express и временной
+SQLite (`:memory:`). Два сценария: запись гостя до подтверждения и конфликт
+занятого слота. Ответы API бронирования не подменяются: состояние готовится
+настоящим `POST /api/bookings`, дни и слоты берутся из UI и реального
+`GET /api/meeting-types/:id/slots`. Конфигурация — `playwright.config.ts`,
+запуск — `mise run e2e`; порт по умолчанию случайный из 4000–4999 и
+переопределяется `E2E_PORT`. Chromium ставит `mise run install`; отдельно, с
+системными библиотеками, — `mise run e2e:install`.
 
 ## Цикл
 

@@ -152,7 +152,7 @@ export function createApp(db: Db, options: AppOptions = {}): Express {
   if (hasClientBuild) {
     app.use(express.static(clientDir));
     app.get(/.*/, (_req, res) => {
-      res.sendFile(path.join(clientDir, "index.html"));
+      res.sendFile("index.html", { root: clientDir });
     });
   }
 

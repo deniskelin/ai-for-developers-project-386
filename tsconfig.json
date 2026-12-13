@@ -24,6 +24,8 @@
     "shared",
     "tests",
     "vitest.config.ts",
-    "vite.alias.ts"
+    "playwright.config.ts",
+    "vite.alias.ts",
+    "openapi-ts.config.ts"
   ]
 }
