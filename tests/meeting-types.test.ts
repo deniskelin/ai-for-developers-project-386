@@ -1,16 +1,17 @@
 import type { Express } from "express";
 import request from "supertest";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { createApp } from "../server/app";
-import { createDb, type Db } from "../server/db";
+import type { Db } from "../server/db";
+import { createTestContext } from "./helpers";
 
 describe("POST /api/meeting-types", () => {
   let db: Db;
   let app: Express;
 
   beforeEach(() => {
-    db = createDb(":memory:");
-    app = createApp(db);
+    const context = createTestContext();
+    db = context.db;
+    app = context.app;
   });
 
   afterEach(() => {

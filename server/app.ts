@@ -9,8 +9,17 @@ import {
   validateBookingSlot,
 } from "./bookings";
 import type { Db } from "./db";
-import { parsePositiveId, sendError, sendValidationError } from "./http";
-import { getMeetingType } from "./meeting-types";
+import {
+  isRecord,
+  parsePositiveId,
+  sendError,
+  sendValidationError,
+} from "./http";
+import {
+  createMeetingType,
+  getMeetingType,
+  listMeetingTypes,
+} from "./meeting-types";
 import { getSlotsForType } from "./slots";
 
 export type AppOptions = {
@@ -28,18 +37,15 @@ export function createApp(db: Db, options: AppOptions = {}): Express {
   });
 
   app.get("/api/meeting-types", (_req, res) => {
-    const rows = db
-      .prepare(
-        `SELECT id, title, description, duration_min AS durationMin
-         FROM meeting_types
-         ORDER BY id`,
-      )
-      .all();
-
-    res.json(rows);
+    res.json(listMeetingTypes(db));
   });
 
   app.post("/api/meeting-types", (req, res) => {
+    if (!isRecord(req.body)) {
+      sendError(res, 400, "BAD_REQUEST", "Некорректное тело запроса");
+      return;
+    }
+
     const parsed = createMeetingTypeSchema.safeParse(req.body);
 
     if (!parsed.success) {
@@ -47,17 +53,7 @@ export function createApp(db: Db, options: AppOptions = {}): Express {
       return;
     }
 
-    const result = db
-      .prepare(
-        `INSERT INTO meeting_types (title, description, duration_min)
-         VALUES (?, ?, ?)`,
-      )
-      .run(parsed.data.title, parsed.data.description, parsed.data.durationMin);
-
-    res.status(201).json({
-      id: Number(result.lastInsertRowid),
-      ...parsed.data,
-    });
+    res.status(201).json(createMeetingType(db, parsed.data));
   });
 
   app.get("/api/meeting-types/:id/slots", (req, res) => {
@@ -84,6 +80,11 @@ export function createApp(db: Db, options: AppOptions = {}): Express {
   });
 
   app.post("/api/bookings", (req, res) => {
+    if (!isRecord(req.body)) {
+      sendError(res, 400, "BAD_REQUEST", "Некорректное тело запроса");
+      return;
+    }
+
     const parsed = createBookingSchema.safeParse(req.body);
 
     if (!parsed.success) {

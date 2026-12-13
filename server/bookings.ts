@@ -1,29 +1,23 @@
 import type {
-  BookingStatus,
+  Booking,
   CreateBookingInput,
   FieldErrors,
 } from "../shared/schema";
 import type { Db } from "./db";
 import {
+  fitsBeforeEnd,
+  isGridStart,
+  isPastStart,
+  isWithinSchedule,
+} from "./schedule";
+import {
   bookingWindow,
+  formatMinutes,
   isWeekend,
   SCHEDULE_END_MIN,
-  SCHEDULE_START_MIN,
-  SLOT_STEP_MIN,
 } from "./time";
 
-export type Booking = {
-  id: number;
-  meetingTypeId: number;
-  meetingTypeTitle: string;
-  date: string;
-  startMin: number;
-  endMin: number;
-  guestName: string;
-  guestContact: string;
-  comment: string;
-  status: BookingStatus;
-};
+export type { Booking };
 
 const BOOKING_SELECT = `
   SELECT b.id,
@@ -54,16 +48,15 @@ export function validateBookingSlot(
     fields.date = "В этот день запись недоступна";
   }
 
-  if (
-    input.startMin < SCHEDULE_START_MIN ||
-    input.startMin > SCHEDULE_END_MIN
-  ) {
+  if (!isWithinSchedule(input.startMin)) {
     fields.startMin = "Время вне расписания";
-  } else if ((input.startMin - SCHEDULE_START_MIN) % SLOT_STEP_MIN !== 0) {
+  } else if (!isGridStart(input.startMin)) {
     fields.startMin = "Выберите время из сетки";
-  } else if (input.startMin + durationMin > SCHEDULE_END_MIN) {
-    fields.startMin = "Встреча не помещается до 18:00";
-  } else if (input.date === today && input.startMin <= nowMinutes) {
+  } else if (!fitsBeforeEnd(input.startMin, durationMin)) {
+    fields.startMin = `Встреча не помещается до ${formatMinutes(
+      SCHEDULE_END_MIN,
+    )}`;
+  } else if (isPastStart(input.date, input.startMin, today, nowMinutes)) {
     fields.startMin = "Это время уже прошло";
   }
 

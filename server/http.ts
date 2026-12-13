@@ -29,7 +29,16 @@ export function sendValidationError(res: Response, error: ZodError): void {
     }
   }
 
+  if (Object.keys(fields).length === 0) {
+    sendError(res, 400, "BAD_REQUEST", "Некорректное тело запроса");
+    return;
+  }
+
   sendError(res, 422, "VALIDATION_ERROR", "Проверьте поля", fields);
+}
+
+export function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 export function parsePositiveId(value: string | undefined): number | null {

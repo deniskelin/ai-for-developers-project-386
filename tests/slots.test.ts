@@ -1,58 +1,15 @@
 import type { Express } from "express";
 import request from "supertest";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { createApp } from "../server/app";
-import { createDb, type Db } from "../server/db";
-
-const NOW = new Date("2026-12-14T06:00:00.000Z");
-const LATER_TODAY = new Date("2026-12-14T09:30:00.000Z");
-const WEEKDAYS = [
-  "2026-12-14",
-  "2026-12-15",
-  "2026-12-16",
-  "2026-12-17",
-  "2026-12-18",
-  "2026-12-21",
-  "2026-12-22",
-  "2026-12-23",
-  "2026-12-24",
-  "2026-12-25",
-];
-
-function insertBooking(
-  db: Db,
-  values: {
-    meetingTypeId?: number;
-    date: string;
-    startMin: number;
-    endMin: number;
-    status?: "active" | "cancelled";
-  },
-) {
-  db.prepare(
-    `INSERT INTO bookings
-       (meeting_type_id, guest_name, guest_contact, comment, date, start_min, end_min, status)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-  ).run(
-    values.meetingTypeId ?? 1,
-    "Гость",
-    "guest@example.com",
-    "",
-    values.date,
-    values.startMin,
-    values.endMin,
-    values.status ?? "active",
-  );
-}
-
-async function createType(app: Express, durationMin: number): Promise<number> {
-  const response = await request(app)
-    .post("/api/meeting-types")
-    .send({ title: `Тип ${durationMin}`, durationMin });
-
-  expect(response.status).toBe(201);
-  return response.body.id;
-}
+import type { Db } from "../server/db";
+import {
+  createTestContext,
+  createType,
+  insertBooking,
+  LATER_TODAY,
+  NOW,
+  WEEKDAYS,
+} from "./helpers";
 
 describe("GET /api/meeting-types/:id/slots", () => {
   let db: Db;
@@ -61,8 +18,9 @@ describe("GET /api/meeting-types/:id/slots", () => {
 
   beforeEach(() => {
     now = NOW;
-    db = createDb(":memory:");
-    app = createApp(db, { now: () => now });
+    const context = createTestContext(() => now);
+    db = context.db;
+    app = context.app;
   });
 
   afterEach(() => {

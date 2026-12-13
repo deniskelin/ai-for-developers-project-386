@@ -1,23 +1,9 @@
+import type { Slot, SlotDay } from "../shared/schema";
 import type { Db } from "./db";
-import {
-  addDays,
-  BOOKING_WINDOW_DAYS,
-  bookingWindow,
-  isWeekend,
-  SCHEDULE_END_MIN,
-  SCHEDULE_START_MIN,
-  SLOT_STEP_MIN,
-} from "./time";
+import { isPastStart, slotStarts } from "./schedule";
+import { addDays, BOOKING_WINDOW_DAYS, bookingWindow, isWeekend } from "./time";
 
-export type Slot = {
-  startMin: number;
-  endMin: number;
-};
-
-export type SlotDay = {
-  date: string;
-  slots: Slot[];
-};
+export type { Slot, SlotDay };
 
 type BookingInterval = {
   date: string;
@@ -57,12 +43,8 @@ export function buildSlotDays(params: {
 
     const slots: Slot[] = [];
 
-    for (
-      let startMin = SCHEDULE_START_MIN;
-      startMin + durationMin <= SCHEDULE_END_MIN;
-      startMin += SLOT_STEP_MIN
-    ) {
-      if (offset === 0 && startMin <= nowMinutes) {
+    for (const startMin of slotStarts(durationMin)) {
+      if (isPastStart(date, startMin, today, nowMinutes)) {
         continue;
       }
 

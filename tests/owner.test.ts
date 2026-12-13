@@ -1,46 +1,19 @@
 import type { Express } from "express";
 import request from "supertest";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { createApp } from "../server/app";
-import { createDb, type Db } from "../server/db";
+import type { Db } from "../server/db";
+import {
+  bookingBody,
+  createTestContext,
+  insertBooking,
+  LATER_TODAY,
+  NOW,
+} from "./helpers";
 
-const NOW = new Date("2026-12-14T06:00:00.000Z");
-const LATER_TODAY = new Date("2026-12-14T09:30:00.000Z");
-
-function insertBooking(
-  db: Db,
-  values: {
-    date: string;
-    startMin: number;
-    endMin: number;
-    status?: "active" | "cancelled";
-  },
-) {
-  db.prepare(
-    `INSERT INTO bookings
-       (meeting_type_id, guest_name, guest_contact, comment, date, start_min, end_min, status)
-     VALUES (1, ?, ?, ?, ?, ?, ?, ?)`,
-  ).run(
-    "Гость",
-    "guest@example.com",
-    "",
-    values.date,
-    values.startMin,
-    values.endMin,
-    values.status ?? "active",
-  );
-}
-
-function bookingBody(overrides: Record<string, unknown> = {}) {
-  return {
-    meetingTypeId: 1,
-    date: "2026-12-14",
-    startMin: 780,
-    guestName: "Анна",
-    guestContact: "anna@example.com",
-    comment: "Обсудить задачу",
-    ...overrides,
-  };
+function ownerBookingBody(
+  overrides: Record<string, unknown> = {},
+): Record<string, unknown> {
+  return bookingBody({ startMin: 780, ...overrides });
 }
 
 describe("владелец: список и отмена", () => {
@@ -50,8 +23,9 @@ describe("владелец: список и отмена", () => {
 
   beforeEach(() => {
     now = NOW;
-    db = createDb(":memory:");
-    app = createApp(db, { now: () => now });
+    const context = createTestContext(() => now);
+    db = context.db;
+    app = context.app;
   });
 
   afterEach(() => {
@@ -60,6 +34,7 @@ describe("владелец: список и отмена", () => {
 
   it("показывает только предстоящие и идущие встречи, по порядку", async () => {
     now = LATER_TODAY;
+    insertBooking(db, { date: "2026-12-11", startMin: 600, endMin: 630 });
     insertBooking(db, { date: "2026-12-14", startMin: 660, endMin: 690 });
     insertBooking(db, { date: "2026-12-14", startMin: 720, endMin: 780 });
     insertBooking(db, { date: "2026-12-14", startMin: 780, endMin: 810 });
@@ -83,7 +58,7 @@ describe("владелец: список и отмена", () => {
   });
 
   it("отдаёт поля брони в списке", async () => {
-    await request(app).post("/api/bookings").send(bookingBody());
+    await request(app).post("/api/bookings").send(ownerBookingBody());
 
     const response = await request(app).get("/api/bookings");
 
@@ -103,7 +78,7 @@ describe("владелец: список и отмена", () => {
   it("отменяет бронь и освобождает слот", async () => {
     const created = await request(app)
       .post("/api/bookings")
-      .send(bookingBody());
+      .send(ownerBookingBody());
     expect(created.status).toBe(201);
 
     const response = await request(app).post(
@@ -131,7 +106,7 @@ describe("владелец: список и отмена", () => {
   it("повторная отмена идемпотентна", async () => {
     const created = await request(app)
       .post("/api/bookings")
-      .send(bookingBody());
+      .send(ownerBookingBody());
 
     const first = await request(app).post(
       `/api/bookings/${created.body.id}/cancel`,

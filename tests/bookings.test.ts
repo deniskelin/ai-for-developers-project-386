@@ -1,32 +1,14 @@
 import type { Express } from "express";
 import request from "supertest";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { createApp } from "../server/app";
-import { createDb, type Db } from "../server/db";
-
-const NOW = new Date("2026-12-14T06:00:00.000Z");
-const LATER_TODAY = new Date("2026-12-14T09:30:00.000Z");
-
-function bookingBody(overrides: Record<string, unknown> = {}) {
-  return {
-    meetingTypeId: 1,
-    date: "2026-12-14",
-    startMin: 840,
-    guestName: "Анна",
-    guestContact: "anna@example.com",
-    comment: "Обсудить задачу",
-    ...overrides,
-  };
-}
-
-async function createType(app: Express, durationMin: number): Promise<number> {
-  const response = await request(app)
-    .post("/api/meeting-types")
-    .send({ title: `Тип ${durationMin}`, durationMin });
-
-  expect(response.status).toBe(201);
-  return response.body.id;
-}
+import type { Db } from "../server/db";
+import {
+  bookingBody,
+  createTestContext,
+  createType,
+  LATER_TODAY,
+  NOW,
+} from "./helpers";
 
 describe("POST /api/bookings", () => {
   let db: Db;
@@ -35,8 +17,9 @@ describe("POST /api/bookings", () => {
 
   beforeEach(() => {
     now = NOW;
-    db = createDb(":memory:");
-    app = createApp(db, { now: () => now });
+    const context = createTestContext(() => now);
+    db = context.db;
+    app = context.app;
   });
 
   afterEach(() => {
@@ -178,6 +161,8 @@ describe("POST /api/bookings", () => {
   });
 
   it("при гонке создаёт только одну бронь", async () => {
+    // В одном процессе better-sqlite3 синхронный, поэтому запросы сериализуются.
+    // Проверяем внешний контракт: второй запрос видит занятость и получает 409.
     const [first, second] = await Promise.all([
       request(app).post("/api/bookings").send(bookingBody()),
       request(app).post("/api/bookings").send(bookingBody()),
