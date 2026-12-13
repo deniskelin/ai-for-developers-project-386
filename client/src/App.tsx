@@ -1,5 +1,6 @@
 import "@fontsource-variable/inter";
 import { Link, NavLink, Route, Routes } from "react-router";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { cn } from "@/lib/utils";
 import { BookPage } from "@/pages/BookPage";
 import { GuestPage } from "@/pages/GuestPage";
@@ -21,14 +22,17 @@ export function App() {
           <Link to="/" className="font-semibold tracking-tight">
             Календарь звонков
           </Link>
-          <nav className="flex gap-5 text-sm">
-            <NavLink to="/booking" className={navLinkClass}>
-              Записаться
-            </NavLink>
-            <NavLink to="/owner" className={navLinkClass}>
-              Владелец
-            </NavLink>
-          </nav>
+          <div className="flex items-center gap-5">
+            <nav className="flex gap-5 text-sm">
+              <NavLink to="/booking" className={navLinkClass}>
+                Записаться
+              </NavLink>
+              <NavLink to="/owner" className={navLinkClass}>
+                Владелец
+              </NavLink>
+            </nav>
+            <ThemeToggle />
+          </div>
         </div>
       </header>
       <main className="mx-auto max-w-4xl px-4 py-10">

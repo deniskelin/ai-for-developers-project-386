@@ -106,7 +106,7 @@ export function BookingCalendar({
                 <span className="block text-[10px] uppercase opacity-80">
                   {formatWeekday(date)}
                 </span>
-                <span className="block text-base font-semibold">
+                <span className="block text-base font-semibold tabular-nums">
                   {formatDayNumber(date)}
                 </span>
               </button>
@@ -116,7 +116,7 @@ export function BookingCalendar({
 
         <div className="space-y-4">
           <div className="flex items-baseline justify-between gap-4">
-            <h3 className="text-lg font-semibold">
+            <h3 className="text-lg font-semibold tabular-nums">
               {selectedDate ? formatLongDate(selectedDate) : "Выберите день"}
             </h3>
             <span className="text-xs text-muted-foreground">Europe/Moscow</span>
@@ -138,6 +138,7 @@ export function BookingCalendar({
                       selectedStart === slot.startMin ? "default" : "outline"
                     }
                     size="sm"
+                    className="tabular-nums"
                     disabled={reloading}
                     onClick={() => {
                       setSelectedStart(slot.startMin);

@@ -30,7 +30,7 @@ export function BookingConfirmation({ booking, onDone }: Props) {
             <Check className="size-4" aria-hidden="true" />
             Бронь подтверждена
           </div>
-          <p className="text-sm text-muted-foreground">
+          <p className="text-sm text-muted-foreground tabular-nums">
             {booking.meetingTypeTitle} · {formatBookingWhen(booking)}
           </p>
           <Button variant="outline" size="sm" onClick={onDone}>
