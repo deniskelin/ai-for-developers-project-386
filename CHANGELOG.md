@@ -1,0 +1,14 @@
+# Changelog
+
+## [0.2.0](https://github.com/deniskelin/ai-for-developers-project-386/compare/v0.1.0...v0.2.0) (2026-12-13)
+
+
+### Features
+
+* render the booking calendar as a 14-day grid ([a5c9a59](https://github.com/deniskelin/ai-for-developers-project-386/commit/a5c9a59a521012e5cb5944924e6bfb3a18f6c90c)), closes [#13](https://github.com/deniskelin/ai-for-developers-project-386/issues/13)
+* restore 14-day booking window ([20c1c97](https://github.com/deniskelin/ai-for-developers-project-386/commit/20c1c97b7c7a64142bedfb2863d577c15d4ac7b2)), closes [#12](https://github.com/deniskelin/ai-for-developers-project-386/issues/12)
+
+
+### Bug Fixes
+
+* clamp the calendar to the booking window ([d6f09c3](https://github.com/deniskelin/ai-for-developers-project-386/commit/d6f09c361b8903f44ba512a61f4925e355dfc2cc)), closes [#13](https://github.com/deniskelin/ai-for-developers-project-386/issues/13)
