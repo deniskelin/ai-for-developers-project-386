@@ -61,6 +61,9 @@ Single-context: `GLOSSARY.md` и `docs/adr/` в корне.
 
 - Коммиты — Conventional Commits: `feat:`, `fix:`, `chore:`, `docs:`, `test:`,
   `refactor:`. Заголовок в императиве, до 72 символов.
+- Коммит ссылается на тикет: номер GitHub Issue в теле коммита —
+  `Refs: #<n>` (или `Closes: #<n>`, если коммит закрывает задачу). Без тикета
+  коммит не делается: сначала заводится Issue.
 - Версии инструментов меняются только через `mise.toml`, зависимости — через
   `package-lock.json`. Не запускайте `npm install <pkg>` без фиксации версии.
 - Не редактируйте `.github/workflows/hexlet-check.yml`.
