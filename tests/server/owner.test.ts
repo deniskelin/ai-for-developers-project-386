@@ -103,6 +103,18 @@ describe("владелец: список и отмена", () => {
     ).toBe(true);
   });
 
+  it("сохраняет брони за пределами окна бронирования", async () => {
+    insertBooking(db, { date: "2027-01-20", startMin: 600, endMin: 630 });
+
+    const response = await request(app).get("/api/bookings");
+
+    expect(
+      response.body.some(
+        (booking: { date: string }) => booking.date === "2027-01-20",
+      ),
+    ).toBe(true);
+  });
+
   it("повторная отмена идемпотентна", async () => {
     const created = await request(app)
       .post("/api/bookings")

@@ -1,3 +1,4 @@
+import { BOOKING_WINDOW_DAYS } from "@shared/time";
 import { CalendarDays, Check, Clock } from "lucide-react";
 import { Link } from "react-router";
 import { Button } from "@/components/ui/button";
@@ -10,7 +11,7 @@ const steps = [
   },
   {
     title: "Выберите свободное время",
-    description: "Показываем только свободные слоты на ближайший месяц.",
+    description: `Показываем только свободные слоты на ближайшие ${BOOKING_WINDOW_DAYS} дней.`,
   },
   {
     title: "Подтвердите бронь",
@@ -19,7 +20,7 @@ const steps = [
 ];
 
 const keyFacts = [
-  { icon: CalendarDays, text: "30 дней вперёд" },
+  { icon: CalendarDays, text: `${BOOKING_WINDOW_DAYS} дней вперёд` },
   { icon: Clock, text: "Будни, 10:00–18:00" },
   { icon: Check, text: "Без регистрации" },
 ];
@@ -32,8 +33,9 @@ export function LandingPage() {
           Записаться на звонок — без регистрации
         </h1>
         <p className="max-w-2xl text-lg text-muted-foreground">
-          Выберите тип встречи и свободное время на ближайший месяц. Встречи
-          проходят по будням с 10:00 до 18:00.
+          Выберите тип встречи и свободное время на ближайшие{" "}
+          {BOOKING_WINDOW_DAYS} дней. Встречи проходят по будням с 10:00 до
+          18:00.
         </p>
         <Button asChild size="lg">
           <Link to="/booking">Записаться на встречу</Link>

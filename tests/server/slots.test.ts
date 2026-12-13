@@ -13,7 +13,7 @@ import {
 } from "./helpers";
 
 const FIRST_DAY = "2026-12-14";
-const LAST_DAY = "2027-01-12";
+const LAST_DAY = "2026-12-27";
 
 function dayAt(body: SlotDay[], date: string): SlotDay {
   const day = body.find((item) => item.date === date);
@@ -41,11 +41,11 @@ describe("GET /api/meeting-types/:id/slots", () => {
     db.close();
   });
 
-  it("отдаёт все 30 дней окна, включая выходные", async () => {
+  it("отдаёт все 14 дней окна, включая выходные", async () => {
     const response = await request(app).get("/api/meeting-types/1/slots");
 
     expect(response.status).toBe(200);
-    expect(response.body).toHaveLength(30);
+    expect(response.body).toHaveLength(14);
     expect(response.body[0].date).toBe(FIRST_DAY);
     expect(response.body.at(-1).date).toBe(LAST_DAY);
 
@@ -55,6 +55,14 @@ describe("GET /api/meeting-types/:id/slots", () => {
     expect(monday.slots).toHaveLength(16);
 
     expect(dayAt(response.body, "2026-12-19").slots).toEqual([]);
+  });
+
+  it("не отдаёт пятнадцатый день окна", async () => {
+    const response = await request(app).get("/api/meeting-types/1/slots");
+    const dates = response.body.map((day: SlotDay) => day.date);
+
+    expect(dates).not.toContain("2026-12-28");
+    expect(response.body).toHaveLength(14);
   });
 
   it("не предлагает слот, который не влезает до 18:00", async () => {
@@ -147,7 +155,7 @@ describe("GET /api/meeting-types/:id/slots", () => {
   });
 
   it("возвращает пустые слоты у всех дней, если всё занято", async () => {
-    for (let offset = 0; offset < 30; offset += 1) {
+    for (let offset = 0; offset < 14; offset += 1) {
       const date = addDays(FIRST_DAY, offset);
       insertBooking(db, { date, startMin: 600, endMin: 1080 });
     }
@@ -155,7 +163,7 @@ describe("GET /api/meeting-types/:id/slots", () => {
     const response = await request(app).get("/api/meeting-types/1/slots");
 
     expect(response.status).toBe(200);
-    expect(response.body).toHaveLength(30);
+    expect(response.body).toHaveLength(14);
     expect(
       response.body.every(
         (day: { slots: unknown[] }) => day.slots.length === 0,

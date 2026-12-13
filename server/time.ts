@@ -1,10 +1,9 @@
-import { addDays } from "../shared/time";
+import { addDays, BOOKING_WINDOW_DAYS } from "../shared/time";
 
 export const MOSCOW_OFFSET_MIN = 180;
 export const SCHEDULE_START_MIN = 10 * 60;
 export const SCHEDULE_END_MIN = 18 * 60;
 export const SLOT_STEP_MIN = 30;
-export const BOOKING_WINDOW_DAYS = 30;
 
 export type MoscowNow = {
   date: string;

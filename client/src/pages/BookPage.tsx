@@ -1,4 +1,5 @@
 import type { Booking, MeetingType, SlotDay } from "@shared/schema";
+import { BOOKING_WINDOW_DAYS } from "@shared/time";
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
 import { BookingCalendar } from "@/components/booking/BookingCalendar";
@@ -180,7 +181,7 @@ export function BookPage() {
           !hasAvailableSlots ? (
             <MessageCard
               title="Свободного времени нет"
-              description="На ближайший месяц все слоты заняты. Попробуйте заглянуть позже."
+              description={`На ближайшие ${BOOKING_WINDOW_DAYS} дней все слоты заняты. Попробуйте заглянуть позже.`}
               actionLabel="Обновить"
               onAction={reloadSlots}
             />

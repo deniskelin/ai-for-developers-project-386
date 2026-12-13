@@ -1,4 +1,5 @@
 import type { MeetingType } from "@shared/schema";
+import { BOOKING_WINDOW_DAYS } from "@shared/time";
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { Badge } from "@/components/ui/badge";
@@ -35,7 +36,8 @@ export function GuestPage() {
           Выберите тип встречи
         </h1>
         <p className="text-muted-foreground">
-          Запись без регистрации. Свободные слоты — на ближайший месяц.
+          Запись без регистрации. Свободные слоты — на ближайшие{" "}
+          {BOOKING_WINDOW_DAYS} дней.
         </p>
       </div>
 

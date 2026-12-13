@@ -1,5 +1,5 @@
 import type { Booking, MeetingType, SlotDay } from "@shared/schema";
-import { formatTimeOfDay, isWeekend } from "@shared/time";
+import { BOOKING_WINDOW_DAYS, formatTimeOfDay, isWeekend } from "@shared/time";
 import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
@@ -264,7 +264,7 @@ export function BookingCalendar({
           <CardHeader>
             <CardTitle>Выберите время</CardTitle>
             <CardDescription>
-              Свободные слоты на ближайший месяц.
+              Свободные слоты на ближайшие {BOOKING_WINDOW_DAYS} дней.
             </CardDescription>
           </CardHeader>
           <CardContent>

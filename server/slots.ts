@@ -1,8 +1,8 @@
 import type { Slot, SlotDay, SlotRange } from "../shared/schema";
-import { addDays, isWeekend } from "../shared/time";
+import { addDays, BOOKING_WINDOW_DAYS, isWeekend } from "../shared/time";
 import type { Db } from "./db";
 import { isPastStart, slotStarts } from "./schedule";
-import { BOOKING_WINDOW_DAYS, bookingWindow } from "./time";
+import { bookingWindow } from "./time";
 
 export type { Slot, SlotDay };
 

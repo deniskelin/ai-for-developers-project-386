@@ -1,3 +1,5 @@
+export const BOOKING_WINDOW_DAYS = 14;
+
 export function formatTimeOfDay(minutes: number): string {
   return `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, "0")}`;
 }
