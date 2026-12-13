@@ -38,6 +38,9 @@ Git-хуки: `pre-commit` запускает `npm run check` (то же, что
 - `mise.toml` — версии инструментов, переменные окружения, задачи и демоны.
 - `hk.pkl` — git-хуки: `pre-commit` гоняет `npm run check`, `commit-msg`
   проверяет Conventional Commits.
+- `opencode.json` — MCP-серверы проекта для OpenCode (`playwright`, `github`).
+  Секретов в файле нет: токен GitHub берётся из `GITHUB_TOKEN` через
+  `{env:GITHUB_TOKEN}`. Токены в конфигурацию не коммитятся.
 
 ## Браузерный E2E
 
