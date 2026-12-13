@@ -31,9 +31,12 @@ Git-хуки: `pre-commit` запускает `npm run check` (то же, что
   `server/time.ts` — московское время и окно бронирования, `server/slots.ts` —
   генерация слотов, `server/bookings.ts` — создание, список и отмена броней.
 - `shared/schema.ts` — Zod-схемы и общие типы клиента и сервера.
+- `shared/time.ts` — общие функции дат и времени (минуты от полуночи, рабочие
+  дни, сдвиг даты).
 - `api/` — TypeSpec-контракт API: модели, ошибки и OpenAPI-сборка.
   `mise run api` проверяет контракт, `npm run api:compile` собирает OpenAPI.
-- `tests/` — Vitest + supertest.
+- `tests/` — Vitest: API-тесты на supertest и клиентские тесты `BookPage`
+  на Testing Library + jsdom.
 - `scripts/smoke.mjs` — дымовой тест собранного приложения.
 - `mise.toml` — версии инструментов, переменные окружения, задачи, демоны.
 - `hk.pkl` — git-хуки.

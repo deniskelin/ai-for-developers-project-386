@@ -7,6 +7,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { MessageCard } from "@/components/message-card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -16,15 +17,16 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { Field } from "@/components/ui/field";
+import { Input, inputStyles } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { ApiError, createMeetingType, fetchMeetingTypes } from "@/lib/api";
 import { errorMessage } from "@/lib/errors";
-import { cn } from "@/lib/utils";
+import { focusFirstError } from "@/lib/focus-first-error";
+import { useFieldErrors } from "@/lib/use-field-errors";
 import { toFieldErrors } from "@/lib/validation";
 
 const DURATIONS = [15, 30, 45, 60, 75, 90, 105, 120];
-
-const inputClass =
-  "w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-xs outline-none transition-[color,box-shadow] focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive";
 
 export function MeetingTypesPanel() {
   const [types, setTypes] = useState<MeetingType[]>([]);
@@ -33,7 +35,7 @@ export function MeetingTypesPanel() {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [durationMin, setDurationMin] = useState(30);
-  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
+  const { fieldErrors, setFieldErrors, clearField } = useFieldErrors();
   const [formError, setFormError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const titleRef = useRef<HTMLInputElement>(null);
@@ -58,25 +60,11 @@ export function MeetingTypesPanel() {
   }, [loadTypes]);
 
   const focusFirstField = (errors: FieldErrors) => {
-    if (errors.title) {
-      titleRef.current?.focus();
-    } else if (errors.description) {
-      descriptionRef.current?.focus();
-    } else if (errors.durationMin) {
-      durationRef.current?.focus();
-    }
-  };
-
-  const clearField = (field: string) => {
-    setFieldErrors((current) => {
-      if (current[field] === undefined) {
-        return current;
-      }
-
-      const next = { ...current };
-      delete next[field];
-      return next;
-    });
+    focusFirstError(errors, [
+      { field: "title", ref: titleRef },
+      { field: "description", ref: descriptionRef },
+      { field: "durationMin", ref: durationRef },
+    ]);
   };
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
@@ -142,14 +130,14 @@ export function MeetingTypesPanel() {
             ) : null}
 
             <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_160px]">
-              <label className="block space-y-1.5 text-sm">
-                <span className="font-medium">Название</span>
-                <input
+              <Field
+                label="Название"
+                htmlFor="type-title"
+                error={fieldErrors.title}
+              >
+                <Input
+                  id="type-title"
                   ref={titleRef}
-                  className={cn(
-                    inputClass,
-                    fieldErrors.title && "border-destructive",
-                  )}
                   value={title}
                   onChange={(event) => {
                     setTitle(event.target.value);
@@ -159,24 +147,20 @@ export function MeetingTypesPanel() {
                   required
                   aria-invalid={Boolean(fieldErrors.title)}
                   aria-describedby={
-                    fieldErrors.title ? "title-error" : undefined
+                    fieldErrors.title ? "type-title-error" : undefined
                   }
                 />
-                {fieldErrors.title ? (
-                  <span id="title-error" className="text-xs text-destructive">
-                    {fieldErrors.title}
-                  </span>
-                ) : null}
-              </label>
+              </Field>
 
-              <label className="block space-y-1.5 text-sm">
-                <span className="font-medium">Длительность</span>
+              <Field
+                label="Длительность"
+                htmlFor="type-duration"
+                error={fieldErrors.durationMin}
+              >
                 <select
+                  id="type-duration"
                   ref={durationRef}
-                  className={cn(
-                    inputClass,
-                    fieldErrors.durationMin && "border-destructive",
-                  )}
+                  className={inputStyles}
                   value={durationMin}
                   onChange={(event) => {
                     setDurationMin(Number(event.target.value));
@@ -184,7 +168,7 @@ export function MeetingTypesPanel() {
                   }}
                   aria-invalid={Boolean(fieldErrors.durationMin)}
                   aria-describedby={
-                    fieldErrors.durationMin ? "duration-error" : undefined
+                    fieldErrors.durationMin ? "type-duration-error" : undefined
                   }
                 >
                   {DURATIONS.map((duration) => (
@@ -193,25 +177,17 @@ export function MeetingTypesPanel() {
                     </option>
                   ))}
                 </select>
-                {fieldErrors.durationMin ? (
-                  <span
-                    id="duration-error"
-                    className="text-xs text-destructive"
-                  >
-                    {fieldErrors.durationMin}
-                  </span>
-                ) : null}
-              </label>
+              </Field>
             </div>
 
-            <label className="block space-y-1.5 text-sm">
-              <span className="font-medium">Описание</span>
-              <textarea
+            <Field
+              label="Описание"
+              htmlFor="type-description"
+              error={fieldErrors.description}
+            >
+              <Textarea
+                id="type-description"
                 ref={descriptionRef}
-                className={cn(
-                  inputClass,
-                  fieldErrors.description && "border-destructive",
-                )}
                 value={description}
                 onChange={(event) => {
                   setDescription(event.target.value);
@@ -221,18 +197,10 @@ export function MeetingTypesPanel() {
                 rows={3}
                 aria-invalid={Boolean(fieldErrors.description)}
                 aria-describedby={
-                  fieldErrors.description ? "description-error" : undefined
+                  fieldErrors.description ? "type-description-error" : undefined
                 }
               />
-              {fieldErrors.description ? (
-                <span
-                  id="description-error"
-                  className="text-xs text-destructive"
-                >
-                  {fieldErrors.description}
-                </span>
-              ) : null}
-            </label>
+            </Field>
 
             <Button type="submit" disabled={submitting}>
               {submitting ? "Сохраняем…" : "Создать тип"}
@@ -246,42 +214,27 @@ export function MeetingTypesPanel() {
       ) : null}
 
       {error ? (
-        <Card>
-          <CardHeader>
-            <CardTitle>Не удалось загрузить типы</CardTitle>
-            <CardDescription>{error}</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Button variant="outline" onClick={() => void loadTypes()}>
-              Повторить
-            </Button>
-          </CardContent>
-        </Card>
+        <MessageCard
+          title="Не удалось загрузить типы"
+          description={error}
+          actionLabel="Повторить"
+          onAction={() => void loadTypes()}
+        />
       ) : null}
 
       {!loading && !error && types.length === 0 ? (
-        <Card>
-          <CardHeader>
-            <CardTitle>Пока нет типов встреч</CardTitle>
-            <CardDescription>
-              Создайте первый тип в форме выше — он сразу появится у гостей.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Button
-              variant="outline"
-              onClick={() => {
-                titleRef.current?.scrollIntoView({
-                  behavior: "smooth",
-                  block: "center",
-                });
-                titleRef.current?.focus();
-              }}
-            >
-              Создать тип
-            </Button>
-          </CardContent>
-        </Card>
+        <MessageCard
+          title="Пока нет типов встреч"
+          description="Создайте первый тип в форме выше — он сразу появится у гостей."
+          actionLabel="Создать тип"
+          onAction={() => {
+            titleRef.current?.scrollIntoView({
+              behavior: "smooth",
+              block: "center",
+            });
+            titleRef.current?.focus();
+          }}
+        />
       ) : null}
 
       {!loading && !error && types.length > 0 ? (

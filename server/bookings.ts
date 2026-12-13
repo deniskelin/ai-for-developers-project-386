@@ -3,6 +3,7 @@ import type {
   CreateBookingInput,
   FieldErrors,
 } from "../shared/schema";
+import { formatTimeOfDay, isWeekend } from "../shared/time";
 import type { Db } from "./db";
 import {
   fitsBeforeEnd,
@@ -10,12 +11,7 @@ import {
   isPastStart,
   isWithinSchedule,
 } from "./schedule";
-import {
-  bookingWindow,
-  formatMinutes,
-  isWeekend,
-  SCHEDULE_END_MIN,
-} from "./time";
+import { bookingWindow, SCHEDULE_END_MIN } from "./time";
 
 export type { Booking };
 
@@ -53,7 +49,7 @@ export function validateBookingSlot(
   } else if (!isGridStart(input.startMin)) {
     fields.startMin = "Выберите время из сетки";
   } else if (!fitsBeforeEnd(input.startMin, durationMin)) {
-    fields.startMin = `Встреча не помещается до ${formatMinutes(
+    fields.startMin = `Встреча не помещается до ${formatTimeOfDay(
       SCHEDULE_END_MIN,
     )}`;
   } else if (isPastStart(input.date, input.startMin, today, nowMinutes)) {

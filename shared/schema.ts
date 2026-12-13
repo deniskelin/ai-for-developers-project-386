@@ -67,6 +67,12 @@ export const slotSchema = z.object({
 
 export type Slot = z.infer<typeof slotSchema>;
 
+export type SlotRange = {
+  date: string;
+  startMin: number;
+  endMin: number;
+};
+
 export const slotDaySchema = z.object({
   date: z.iso.date(),
   slots: z.array(slotSchema),

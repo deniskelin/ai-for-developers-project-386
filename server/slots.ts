@@ -1,15 +1,12 @@
-import type { Slot, SlotDay } from "../shared/schema";
+import type { Slot, SlotDay, SlotRange } from "../shared/schema";
+import { addDays, isWeekend } from "../shared/time";
 import type { Db } from "./db";
 import { isPastStart, slotStarts } from "./schedule";
-import { addDays, BOOKING_WINDOW_DAYS, bookingWindow, isWeekend } from "./time";
+import { BOOKING_WINDOW_DAYS, bookingWindow } from "./time";
 
 export type { Slot, SlotDay };
 
-type BookingInterval = {
-  date: string;
-  startMin: number;
-  endMin: number;
-};
+type BookingInterval = SlotRange;
 
 export function getActiveIntervals(
   db: Db,

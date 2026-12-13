@@ -1,6 +1,10 @@
-import type { FieldErrors, MeetingType } from "@shared/schema";
+import type {
+  Booking,
+  FieldErrors,
+  MeetingType,
+  SlotRange,
+} from "@shared/schema";
 import { createBookingSchema } from "@shared/schema";
-import { Check } from "lucide-react";
 import { type FormEvent, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
@@ -10,29 +14,30 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { Field } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { ApiError, createBooking } from "@/lib/api";
 import { formatLongDate, formatSlotRange } from "@/lib/dates";
-import { cn } from "@/lib/utils";
+import { focusFirstError } from "@/lib/focus-first-error";
+import { useFieldErrors } from "@/lib/use-field-errors";
 import { toFieldErrors } from "@/lib/validation";
 
-const inputClass =
-  "w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-xs outline-none transition-[color,box-shadow] focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive";
+function isStaleSelection(fields: FieldErrors | undefined): boolean {
+  return fields?.date !== undefined || fields?.startMin !== undefined;
+}
 
 type Props = {
   meetingType: MeetingType;
-  date: string;
-  startMin: number;
-  endMin: number;
-  onBooked: () => void;
+  slot: SlotRange;
+  onBooked: (booking: Booking) => void;
   onConflict: () => void;
   onClearSelection: () => void;
 };
 
 export function BookingForm({
   meetingType,
-  date,
-  startMin,
-  endMin,
+  slot,
   onBooked,
   onConflict,
   onClearSelection,
@@ -40,34 +45,19 @@ export function BookingForm({
   const [name, setName] = useState("");
   const [contact, setContact] = useState("");
   const [comment, setComment] = useState("");
-  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
+  const { fieldErrors, setFieldErrors, clearField } = useFieldErrors();
   const [formError, setFormError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
-  const [booked, setBooked] = useState(false);
   const nameRef = useRef<HTMLInputElement>(null);
   const contactRef = useRef<HTMLInputElement>(null);
   const commentRef = useRef<HTMLTextAreaElement>(null);
 
-  const clearField = (field: string) => {
-    setFieldErrors((current) => {
-      if (current[field] === undefined) {
-        return current;
-      }
-
-      const next = { ...current };
-      delete next[field];
-      return next;
-    });
-  };
-
   const focusFirstField = (errors: FieldErrors) => {
-    if (errors.guestName) {
-      nameRef.current?.focus();
-    } else if (errors.guestContact) {
-      contactRef.current?.focus();
-    } else if (errors.comment) {
-      commentRef.current?.focus();
-    }
+    focusFirstError(errors, [
+      { field: "guestName", ref: nameRef },
+      { field: "guestContact", ref: contactRef },
+      { field: "comment", ref: commentRef },
+    ]);
   };
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
@@ -76,8 +66,8 @@ export function BookingForm({
 
     const parsed = createBookingSchema.safeParse({
       meetingTypeId: meetingType.id,
-      date,
-      startMin,
+      date: slot.date,
+      startMin: slot.startMin,
       guestName: name,
       guestContact: contact,
       comment,
@@ -95,12 +85,11 @@ export function BookingForm({
     setSubmitting(true);
 
     try {
-      await createBooking(parsed.data);
-      setBooked(true);
-      onBooked();
+      const booking = await createBooking(parsed.data);
+      onBooked(booking);
     } catch (error) {
       if (error instanceof ApiError) {
-        if (error.code === "SLOT_CONFLICT") {
+        if (error.code === "SLOT_CONFLICT" || isStaleSelection(error.fields)) {
           onConflict();
         } else if (error.fields && Object.keys(error.fields).length > 0) {
           setFieldErrors(error.fields);
@@ -117,40 +106,12 @@ export function BookingForm({
     }
   };
 
-  if (booked) {
-    return (
-      <Card className="h-fit">
-        <CardHeader>
-          <CardTitle>Готово</CardTitle>
-          <CardDescription>
-            Встреча добавлена в календарь владельца.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="space-y-3 rounded-lg border bg-muted/30 p-4">
-            <div className="flex items-center gap-2 text-sm font-medium">
-              <Check className="size-4" aria-hidden="true" />
-              Бронь подтверждена
-            </div>
-            <p className="text-sm text-muted-foreground">
-              {meetingType.title} · {formatLongDate(date)} ·{" "}
-              {formatSlotRange(startMin, endMin)}
-            </p>
-            <Button variant="outline" size="sm" onClick={onClearSelection}>
-              Выбрать другое время
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
-    );
-  }
-
   return (
     <Card className="h-fit">
       <CardHeader>
         <CardTitle>Подтверждение</CardTitle>
         <CardDescription>
-          {formatLongDate(date)}, {formatSlotRange(startMin, endMin)}
+          {formatLongDate(slot.date)}, {formatSlotRange(slot)}
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -172,14 +133,10 @@ export function BookingForm({
             </div>
           ) : null}
 
-          <label className="block space-y-1.5 text-sm">
-            <span className="font-medium">Имя</span>
-            <input
+          <Field label="Имя" htmlFor="guest-name" error={fieldErrors.guestName}>
+            <Input
+              id="guest-name"
               ref={nameRef}
-              className={cn(
-                inputClass,
-                fieldErrors.guestName && "border-destructive",
-              )}
               value={name}
               onChange={(event) => {
                 setName(event.target.value);
@@ -193,21 +150,16 @@ export function BookingForm({
                 fieldErrors.guestName ? "guest-name-error" : undefined
               }
             />
-            {fieldErrors.guestName ? (
-              <span id="guest-name-error" className="text-xs text-destructive">
-                {fieldErrors.guestName}
-              </span>
-            ) : null}
-          </label>
+          </Field>
 
-          <label className="block space-y-1.5 text-sm">
-            <span className="font-medium">Контакт</span>
-            <input
+          <Field
+            label="Контакт"
+            htmlFor="guest-contact"
+            error={fieldErrors.guestContact}
+          >
+            <Input
+              id="guest-contact"
               ref={contactRef}
-              className={cn(
-                inputClass,
-                fieldErrors.guestContact && "border-destructive",
-              )}
               value={contact}
               onChange={(event) => {
                 setContact(event.target.value);
@@ -221,24 +173,16 @@ export function BookingForm({
                 fieldErrors.guestContact ? "guest-contact-error" : undefined
               }
             />
-            {fieldErrors.guestContact ? (
-              <span
-                id="guest-contact-error"
-                className="text-xs text-destructive"
-              >
-                {fieldErrors.guestContact}
-              </span>
-            ) : null}
-          </label>
+          </Field>
 
-          <label className="block space-y-1.5 text-sm">
-            <span className="font-medium">Комментарий</span>
-            <textarea
+          <Field
+            label="Комментарий"
+            htmlFor="guest-comment"
+            error={fieldErrors.comment}
+          >
+            <Textarea
+              id="guest-comment"
               ref={commentRef}
-              className={cn(
-                inputClass,
-                fieldErrors.comment && "border-destructive",
-              )}
               value={comment}
               onChange={(event) => {
                 setComment(event.target.value);
@@ -251,15 +195,7 @@ export function BookingForm({
                 fieldErrors.comment ? "guest-comment-error" : undefined
               }
             />
-            {fieldErrors.comment ? (
-              <span
-                id="guest-comment-error"
-                className="text-xs text-destructive"
-              >
-                {fieldErrors.comment}
-              </span>
-            ) : null}
-          </label>
+          </Field>
 
           <div className="flex flex-wrap gap-2">
             <Button type="submit" disabled={submitting}>

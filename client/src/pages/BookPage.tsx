@@ -1,16 +1,12 @@
-import type { MeetingType, SlotDay } from "@shared/schema";
+import type { Booking, MeetingType, SlotDay } from "@shared/schema";
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
 import { BookingCalendar } from "@/components/booking/BookingCalendar";
+import { BookingConfirmation } from "@/components/booking/BookingConfirmation";
+import { MessageCard } from "@/components/message-card";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { fetchMeetingTypes, fetchSlots } from "@/lib/api";
+import { CALENDAR_CELLS } from "@/lib/dates";
 import { errorMessage } from "@/lib/errors";
 
 export function BookPage() {
@@ -22,6 +18,7 @@ export function BookPage() {
   const [slots, setSlots] = useState<SlotDay[] | null>(null);
   const [slotsError, setSlotsError] = useState<string | null>(null);
   const [loadingSlots, setLoadingSlots] = useState(false);
+  const [confirmed, setConfirmed] = useState<Booking | null>(null);
   const [typeReloadKey, setTypeReloadKey] = useState(0);
   const [slotsReloadKey, setSlotsReloadKey] = useState(0);
 
@@ -107,6 +104,11 @@ export function BookPage() {
     setSlotsReloadKey((key) => key + 1);
   };
 
+  const handleBooked = (booking: Booking) => {
+    setConfirmed(booking);
+    reloadSlots();
+  };
+
   const initialSlotsLoading = loadingSlots && slots === null;
   const hasAvailableSlots = slots?.some((day) => day.slots.length > 0) ?? false;
 
@@ -121,20 +123,12 @@ export function BookPage() {
       ) : null}
 
       {typeError ? (
-        <Card>
-          <CardHeader>
-            <CardTitle>Не удалось открыть тип встречи</CardTitle>
-            <CardDescription>{typeError}</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Button
-              variant="outline"
-              onClick={() => setTypeReloadKey((key) => key + 1)}
-            >
-              Повторить
-            </Button>
-          </CardContent>
-        </Card>
+        <MessageCard
+          title="Не удалось открыть тип встречи"
+          description={typeError}
+          actionLabel="Повторить"
+          onAction={() => setTypeReloadKey((key) => key + 1)}
+        />
       ) : null}
 
       {type ? (
@@ -148,10 +142,17 @@ export function BookPage() {
             </p>
           </div>
 
+          {confirmed ? (
+            <BookingConfirmation
+              booking={confirmed}
+              onDone={() => setConfirmed(null)}
+            />
+          ) : null}
+
           {initialSlotsLoading ? (
             <div className="space-y-4" aria-busy="true">
               <div className="grid grid-cols-7 gap-2">
-                {Array.from({ length: 42 }).map((_, index) => (
+                {Array.from({ length: CALENDAR_CELLS }).map((_, index) => (
                   <div
                     // biome-ignore lint/suspicious/noArrayIndexKey: skeleton
                     key={index}
@@ -164,40 +165,33 @@ export function BookPage() {
           ) : null}
 
           {slotsError ? (
-            <Card>
-              <CardHeader>
-                <CardTitle>Не удалось загрузить время</CardTitle>
-                <CardDescription>{slotsError}</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <Button variant="outline" onClick={reloadSlots}>
-                  Повторить
-                </Button>
-              </CardContent>
-            </Card>
+            <MessageCard
+              title="Не удалось загрузить время"
+              description={slotsError}
+              actionLabel="Повторить"
+              onAction={reloadSlots}
+            />
           ) : null}
 
-          {!loadingSlots && !slotsError && slots && !hasAvailableSlots ? (
-            <Card>
-              <CardHeader>
-                <CardTitle>Свободного времени нет</CardTitle>
-                <CardDescription>
-                  На ближайший месяц все слоты заняты. Попробуйте заглянуть
-                  позже.
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <Button variant="outline" onClick={reloadSlots}>
-                  Обновить
-                </Button>
-              </CardContent>
-            </Card>
+          {!confirmed &&
+          !loadingSlots &&
+          !slotsError &&
+          slots &&
+          !hasAvailableSlots ? (
+            <MessageCard
+              title="Свободного времени нет"
+              description="На ближайший месяц все слоты заняты. Попробуйте заглянуть позже."
+              actionLabel="Обновить"
+              onAction={reloadSlots}
+            />
           ) : null}
 
           {!slotsError && slots && hasAvailableSlots ? (
             <BookingCalendar
               meetingType={type}
               days={slots}
+              reloading={loadingSlots}
+              onBooked={handleBooked}
               onReload={reloadSlots}
             />
           ) : null}

@@ -1,4 +1,5 @@
-import type { MeetingType, SlotDay } from "@shared/schema";
+import type { Booking, MeetingType, SlotDay } from "@shared/schema";
+import { formatTimeOfDay, isWeekend } from "@shared/time";
 import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
@@ -11,8 +12,6 @@ import {
 import {
   formatDayNumber,
   formatLongDate,
-  formatMinutes,
-  isWeekend,
   monthGrid,
   monthLabel,
   monthOf,
@@ -26,10 +25,18 @@ const WEEKDAY_HEADERS = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"]
 type Props = {
   meetingType: MeetingType;
   days: SlotDay[];
+  reloading: boolean;
+  onBooked: (booking: Booking) => void;
   onReload: () => void;
 };
 
-export function BookingCalendar({ meetingType, days, onReload }: Props) {
+export function BookingCalendar({
+  meetingType,
+  days,
+  reloading,
+  onBooked,
+  onReload,
+}: Props) {
   const months = useMemo(() => {
     if (days.length === 0) {
       return [];
@@ -89,6 +96,12 @@ export function BookingCalendar({ meetingType, days, onReload }: Props) {
     onReload();
   };
 
+  const handleBooked = (booking: Booking) => {
+    setSelectedStart(null);
+    setConflict(false);
+    onBooked(booking);
+  };
+
   if (!month) {
     return null;
   }
@@ -141,7 +154,7 @@ export function BookingCalendar({ meetingType, days, onReload }: Props) {
 
               const dateSlots = slotsByDate.get(date);
               const available = (dateSlots?.length ?? 0) > 0;
-              const selected = date === selectedDate;
+              const selected = available && date === selectedDate;
               const outsideWindow = dateSlots === undefined;
               const reason = available
                 ? `${dateSlots?.length ?? 0} слотов`
@@ -157,6 +170,7 @@ export function BookingCalendar({ meetingType, days, onReload }: Props) {
                   type="button"
                   disabled={!available}
                   aria-disabled={!available}
+                  aria-current={selected ? "date" : undefined}
                   aria-label={`${formatLongDate(date)} — ${reason}`}
                   title={reason}
                   onClick={() => selectDay(date)}
@@ -184,6 +198,12 @@ export function BookingCalendar({ meetingType, days, onReload }: Props) {
             <span className="text-xs text-muted-foreground">Europe/Moscow</span>
           </div>
 
+          {reloading ? (
+            <p role="status" className="text-xs text-muted-foreground">
+              Обновляем свободное время…
+            </p>
+          ) : null}
+
           {selectedDate ? (
             selectedSlots.length > 0 ? (
               <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
@@ -194,12 +214,13 @@ export function BookingCalendar({ meetingType, days, onReload }: Props) {
                       selectedStart === slot.startMin ? "default" : "outline"
                     }
                     size="sm"
+                    disabled={reloading}
                     onClick={() => {
                       setSelectedStart(slot.startMin);
                       setConflict(false);
                     }}
                   >
-                    {formatMinutes(slot.startMin)}
+                    {formatTimeOfDay(slot.startMin)}
                   </Button>
                 ))}
               </div>
@@ -219,9 +240,9 @@ export function BookingCalendar({ meetingType, days, onReload }: Props) {
       {conflict ? (
         <Card className="h-fit">
           <CardHeader>
-            <CardTitle>Время заняли</CardTitle>
+            <CardTitle>Время недоступно</CardTitle>
             <CardDescription>
-              Это время только что заняли. Выберите другой слот.
+              Это время больше не свободно. Выберите другой слот.
             </CardDescription>
           </CardHeader>
         </Card>
@@ -229,10 +250,12 @@ export function BookingCalendar({ meetingType, days, onReload }: Props) {
         <BookingForm
           key={`${selectedDate}-${selectedStart}`}
           meetingType={meetingType}
-          date={selectedDate}
-          startMin={selectedStart}
-          endMin={selectedStart + meetingType.durationMin}
-          onBooked={onReload}
+          slot={{
+            date: selectedDate,
+            startMin: selectedStart,
+            endMin: selectedStart + meetingType.durationMin,
+          }}
+          onBooked={handleBooked}
           onConflict={handleConflict}
           onClearSelection={() => setSelectedStart(null)}
         />

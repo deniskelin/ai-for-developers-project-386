@@ -1,9 +1,5 @@
-import {
-  isWeekend,
-  SCHEDULE_END_MIN,
-  SCHEDULE_START_MIN,
-  SLOT_STEP_MIN,
-} from "./time";
+import { isWeekend } from "../shared/time";
+import { SCHEDULE_END_MIN, SCHEDULE_START_MIN, SLOT_STEP_MIN } from "./time";
 
 export function isWithinSchedule(startMin: number): boolean {
   return startMin >= SCHEDULE_START_MIN && startMin <= SCHEDULE_END_MIN;

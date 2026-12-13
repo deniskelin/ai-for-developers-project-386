@@ -2,6 +2,8 @@ import type { Express } from "express";
 import request from "supertest";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { Db } from "../server/db";
+import type { SlotDay } from "../shared/schema";
+import { addDays } from "../shared/time";
 import {
   createTestContext,
   createType,
@@ -13,12 +15,7 @@ import {
 const FIRST_DAY = "2026-12-14";
 const LAST_DAY = "2027-01-12";
 
-type TestDay = {
-  date: string;
-  slots: { startMin: number; endMin: number }[];
-};
-
-function dayAt(body: TestDay[], date: string): TestDay {
+function dayAt(body: SlotDay[], date: string): SlotDay {
   const day = body.find((item) => item.date === date);
 
   if (!day) {
@@ -151,11 +148,7 @@ describe("GET /api/meeting-types/:id/slots", () => {
 
   it("возвращает пустые слоты у всех дней, если всё занято", async () => {
     for (let offset = 0; offset < 30; offset += 1) {
-      const date = new Date(
-        Date.UTC(2026, 11, 14) + offset * 24 * 60 * 60 * 1000,
-      )
-        .toISOString()
-        .slice(0, 10);
+      const date = addDays(FIRST_DAY, offset);
       insertBooking(db, { date, startMin: 600, endMin: 1080 });
     }
 

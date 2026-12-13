@@ -1,3 +1,8 @@
+import type { SlotRange } from "@shared/schema";
+import { formatTimeOfDay } from "@shared/time";
+
+export const CALENDAR_CELLS = 42;
+
 const dayNumberFormatter = new Intl.DateTimeFormat("ru-RU", {
   day: "numeric",
   timeZone: "UTC",
@@ -59,22 +64,16 @@ export function monthGrid(monthKey: string): (string | null)[] {
     Date.UTC(first.getUTCFullYear(), first.getUTCMonth() + 1, 0),
   ).getUTCDate();
   const leading = (first.getUTCDay() + 6) % 7;
-  const cells: (string | null)[] = Array.from({ length: 42 }, () => null);
+  const cells: (string | null)[] = Array.from(
+    { length: CALENDAR_CELLS },
+    () => null,
+  );
 
   for (let day = 1; day <= daysInMonth; day += 1) {
     cells[leading + day - 1] = `${monthKey}-${String(day).padStart(2, "0")}`;
   }
 
   return cells;
-}
-
-export function weekdayIndex(date: string): number {
-  return parseDateKey(date).getUTCDay();
-}
-
-export function isWeekend(date: string): boolean {
-  const day = weekdayIndex(date);
-  return day === 0 || day === 6;
 }
 
 export function formatLongDate(date: string): string {
@@ -85,18 +84,18 @@ export function formatDayNumber(date: string): string {
   return dayNumberFormatter.format(parseDateKey(date));
 }
 
-export function formatMinutes(minutes: number): string {
-  return `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, "0")}`;
-}
-
-export function formatSlotRange(startMin: number, endMin: number): string {
-  return `${formatMinutes(startMin)}–${formatMinutes(endMin)}`;
-}
-
-export function formatBookingWhen(
-  date: string,
-  startMin: number,
-  endMin: number,
+export function formatSlotRange(
+  slot: Pick<SlotRange, "startMin" | "endMin">,
 ): string {
-  return `${formatLongDate(date)}, ${formatSlotRange(startMin, endMin)}`;
+  return `${formatTimeOfDay(slot.startMin)}–${formatTimeOfDay(slot.endMin)}`;
+}
+
+export function formatBookingDuration(
+  slot: Pick<SlotRange, "startMin" | "endMin">,
+): string {
+  return `${slot.endMin - slot.startMin} мин`;
+}
+
+export function formatBookingWhen(slot: SlotRange): string {
+  return `${formatLongDate(slot.date)}, ${formatSlotRange(slot)}`;
 }
