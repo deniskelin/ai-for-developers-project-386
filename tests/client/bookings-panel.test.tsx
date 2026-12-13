@@ -3,7 +3,7 @@ import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, expect, it, vi } from "vitest";
 import { BookingsPanel } from "@/components/owner/BookingsPanel";
-import { jsonResponse } from "./helpers";
+import { jsonResponse, requestPath } from "./helpers";
 
 const anna: Booking = {
   id: 1,
@@ -33,11 +33,11 @@ function stubBookings(initial: Booking[]) {
   vi.stubGlobal(
     "fetch",
     vi.fn(async (input: RequestInfo | URL) => {
-      if (String(input) === "/api/bookings") {
+      if (requestPath(input) === "/api/bookings") {
         return jsonResponse(bookings);
       }
 
-      throw new Error(`Неожиданный запрос: ${String(input)}`);
+      throw new Error(`Неожиданный запрос: ${requestPath(input)}`);
     }),
   );
 

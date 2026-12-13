@@ -9,12 +9,14 @@
 | `mise run install` | Устанавливает npm-зависимости (`npm ci`) |
 | `mise run dev` | Поднимает API и Vite демонами mise |
 | `mise daemons ls` / `logs <name>` / `stop` | Состояние, логи и остановка демонов |
-| `mise run check` | Все проверки: линтер, типы, тесты, дымовой тест (без установки) |
+| `mise run check` | Все проверки: линтер, артефакты контракта, типы, тесты, дымовой тест (без установки) |
 | `mise run ci` | Устанавливает зависимости и запускает все проверки — как в CI |
 | `mise run lint` | Biome: линт и форматирование без правок |
 | `mise run format` | Biome: линт и форматирование с правками |
 | `mise run typecheck` | `tsc --noEmit` |
 | `mise run api` | TypeSpec: проверка контракта API |
+| `mise run api:generate` | TypeSpec → OpenAPI → клиентский SDK одной командой |
+| `mise run api:verify` | Перегенерировать артефакты контракта и упасть, если они расходятся с закоммиченными |
 | `mise run test` | Vitest: API и клиент |
 | `mise run test:client` | Только клиентские тесты (`tests/client`) |
 | `mise run smoke` | Сборка, запуск сервера и сценарий записи: тип → слот → бронь → отмена, плюс `/health`, `/` и `/booking` |
@@ -33,6 +35,43 @@ Git-хуки: `pre-commit` запускает `npm run check` (то же, что
 - `mise.toml` — версии инструментов, переменные окружения, задачи и демоны.
 - `hk.pkl` — git-хуки: `pre-commit` гоняет `npm run check`, `commit-msg`
   проверяет Conventional Commits.
+
+## Контракт API и сгенерированный SDK
+
+Единственный источник контракта — `api/main.tsp`. Из него одной командой
+собираются OpenAPI и типизированный клиентский SDK:
+
+```bash
+mise run api:generate   # tsp compile api && openapi-ts
+```
+
+Генерируемые пути (коммитятся в репозиторий):
+
+| Путь | Что это |
+| --- | --- |
+| `api/openapi/openapi.yaml` | OpenAPI 3.0, собранный TypeSpec |
+| `client/src/api/generated/` | Клиентский SDK и типы: `sdk.gen.ts`, `types.gen.ts`, `client.gen.ts`, `core/` |
+
+Правила:
+
+- **Сгенерированные файлы не редактируются вручную.** Меняется
+  `api/main.tsp`, затем запускается `mise run api:generate`, и артефакты
+  коммитятся вместе с изменением контракта.
+- `mise run check` (и `mise run ci` в GitHub Actions) вызывает
+  `npm run api:verify`: он перегенерирует артефакты и падает при расхождении
+  с закоммиченными (`git diff --exit-code` по генерируемым путям) или если
+  они не добавлены в git. Ручная правка SDK или OpenAPI ломает сборку.
+- Прикладной код клиента обращается к API только через SDK. Тонкий адаптер
+  `client/src/lib/api.ts` сохраняет модель ошибок приложения (`ApiError`:
+  статус, код, поля, сообщение) и текущие функции страниц; сырых `fetch` в
+  прикладном коде нет.
+- Генератор `@hey-api/openapi-ts` и `typescript` зафиксированы точными
+  версиями в `package.json`. TypeScript здесь 6.x: генератор использует
+  JavaScript API компилятора, которого нет в нативном TypeScript 7.
+- **Серверные артефакты осознанно не генерируются.** Подходящего генератора
+  под Express нет: TypeSpec-генератор сервера даёт другую модель и потребовал
+  бы переписать сервер. Сервер (`server/`) пишется руками и проверяется
+  API-тестами на supertest; это исключение разрешено требованием.
 
 ## Agent skills
 

@@ -73,7 +73,7 @@
 - **Бэкенд:** Node.js 22.24, Express 5 на TypeScript, ES-модули
 - **БД:** SQLite через `better-sqlite3` (файл на диске, один процесс)
 - **Валидация и типы:** Zod, общие схемы в `shared/` для клиента и сервера
-- **Контракт API:** TypeSpec в `api/`, сборка OpenAPI через `@typespec/openapi3`
+- **Контракт API:** TypeSpec в `api/`; из него собираются OpenAPI (`@typespec/openapi3`) и типизированный клиентский SDK (`@hey-api/openapi-ts`)
 - **Сборка:** Vite для клиента, esbuild для сервера
 - **Проверки:** Biome (линтер и формат), `tsc --noEmit`, Vitest (API на supertest, клиент на Testing Library + jsdom), дымовой тест
 - **Окружение:** mise фиксирует версии Node.js, hk и pitchfork
@@ -85,13 +85,15 @@
 client/         React + Vite + shadcn/ui
 server/         Express, SQLite, API
 shared/         Zod-схемы и общие типы
-api/            TypeSpec-контракт API
+api/            TypeSpec-контракт API и собранный OpenAPI
 tests/server/   API-тесты на supertest
 tests/client/   Клиентские тесты на Testing Library
-scripts/        дымовой тест
+scripts/        дымовой тест и проверка артефактов контракта
 mise.toml       версии инструментов, задачи, демоны
 hk.pkl          git-хуки
 ```
+
+Клиентский SDK генерируется в `client/src/api/generated/` (подробности — в разделе «Контракт API»).
 
 Ключевые технические решения:
 
@@ -117,7 +119,17 @@ mise run install      # npm-зависимости
 
 ## Контракт API
 
-Контракт описан на TypeSpec в `api/main.tsp`: общие модели, коды ошибок и эндпоинты. Проверка входит в `mise run check`, сборка OpenAPI — `npm run api:compile` (результат в `api/openapi/`, не коммитится).
+Контракт описан на TypeSpec в `api/main.tsp`: общие модели, коды ошибок и эндпоинты. Одна команда собирает из него OpenAPI и клиентский SDK:
+
+```bash
+mise run api:generate
+```
+
+Она прогоняет `tsp compile api` → `api/openapi/openapi.yaml`, затем `@hey-api/openapi-ts` → `client/src/api/generated/`. Оба пути коммитятся в репозиторий: фронтенд обращается к API только через сгенерированный SDK, а тонкий адаптер `client/src/lib/api.ts` сохраняет модель ошибок приложения (`ApiError`). Сгенерированные файлы не редактируются вручную — меняется `api/main.tsp`, затем артефакты перегенерируются.
+
+`mise run check` вызывает `mise run api:verify`: артефакты генерируются заново, и сборка падает, если они расходятся с закоммиченными или не добавлены в git. Поэтому устаревший SDK или ручная правка не проходят проверку — ни локально, ни в CI.
+
+Серверные артефакты не генерируются: подходящего генератора под Express нет, и TypeSpec-генератор сервера потребовал бы переписать сервер. Это осознанное исключение, зафиксированное в `AGENTS.md`.
 
 ## Проверки
 
@@ -125,7 +137,7 @@ mise run install      # npm-зависимости
 mise run check
 ```
 
-Команда запускает линтер, проверку TypeSpec-контракта, проверку типов, тесты, сборку и дымовой тест: собирает приложение, стартует сервер, проходит сценарий записи (создание типа → слот → бронь → отмена) и проверяет `/health`, `/` и `/booking`. Ту же команду вызывает GitHub Actions на каждый push (`.github/workflows/ci.yml`). Для чистой установки зависимостей — `mise run ci`.
+Команда запускает линтер, проверку и перегенерацию артефактов контракта, проверку типов, тесты, сборку и дымовой тест: собирает приложение, стартует сервер, проходит сценарий записи (создание типа → слот → бронь → отмена) и проверяет `/health`, `/` и `/booking`. Ту же команду вызывает GitHub Actions на каждый push (`.github/workflows/ci.yml`). Для чистой установки зависимостей — `mise run ci`.
 
 Git-хуки ставятся автоматически после `mise install`: `pre-commit` запускает `npm run check`, `commit-msg` проверяет формат коммита. Коммиты — [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `chore:` и т. д.). Правила проекта — в `AGENTS.md`.
 

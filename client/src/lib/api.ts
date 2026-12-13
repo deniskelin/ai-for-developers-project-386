@@ -8,7 +8,21 @@ import type {
   MeetingType,
   SlotDay,
 } from "@shared/schema";
+import {
+  cancelBooking as cancelBookingRequest,
+  createBooking as createBookingRequest,
+  createMeetingType as createMeetingTypeRequest,
+  listBookings,
+  listMeetingTypes,
+  listSlots,
+} from "@/api/generated";
+import { client } from "@/api/generated/client.gen";
 
+/**
+ * Ошибка API в терминах приложения. Сгенерированный SDK отдаёт тело ответа
+ * отдельно от `Response`; адаптер сводит их обратно в эту модель, чтобы
+ * страницы по-прежнему видели статус, код, поля и сообщение.
+ */
 export class ApiError extends Error {
   readonly code: ErrorCode | "NETWORK_ERROR";
   readonly status: number;
@@ -23,65 +37,77 @@ export class ApiError extends Error {
   }
 }
 
-async function requestJson<T>(path: string, init?: RequestInit): Promise<T> {
-  const headers = new Headers(init?.headers);
+/** SPA и API живут на одном origin: запросы идут на текущий адрес приложения. */
+const baseUrl = typeof window === "undefined" ? "" : window.location.origin;
 
-  if (init?.body !== undefined) {
-    headers.set("Content-Type", "application/json");
+client.setConfig({ baseUrl });
+
+type SdkResult = {
+  data?: unknown;
+  error?: unknown;
+  response?: Response;
+};
+
+function isApiErrorResponse(value: unknown): value is ApiErrorResponse {
+  if (typeof value !== "object" || value === null) {
+    return false;
   }
 
-  let response: Response;
+  const envelope = value as { error?: unknown };
 
-  try {
-    response = await fetch(path, { ...init, headers });
-  } catch {
-    throw new ApiError(0, null, "Не удалось связаться с сервером");
+  if (typeof envelope.error !== "object" || envelope.error === null) {
+    return false;
   }
 
-  const body = (await response.json().catch(() => null)) as
-    | T
-    | ApiErrorResponse
-    | null;
+  const detail = envelope.error as { message?: unknown };
 
-  if (!response.ok) {
-    throw new ApiError(
-      response.status,
-      body as ApiErrorResponse | null,
-      "Не удалось выполнить запрос",
-    );
+  return typeof detail.message === "string";
+}
+
+function toApiError({ error, response }: SdkResult): ApiError {
+  if (!response) {
+    return new ApiError(0, null, "Не удалось связаться с сервером");
   }
 
-  return body as T;
+  return new ApiError(
+    response.status,
+    isApiErrorResponse(error) ? error : null,
+    "Не удалось выполнить запрос",
+  );
+}
+
+async function dataOrThrow<T>(call: Promise<SdkResult>): Promise<T> {
+  const result = await call;
+
+  if (result.error !== undefined || !result.response?.ok) {
+    throw toApiError(result);
+  }
+
+  return result.data as T;
 }
 
 export function fetchMeetingTypes(): Promise<MeetingType[]> {
-  return requestJson("/api/meeting-types");
+  return dataOrThrow(listMeetingTypes());
 }
 
 export function createMeetingType(
   input: CreateMeetingTypeInput,
 ): Promise<MeetingType> {
-  return requestJson("/api/meeting-types", {
-    method: "POST",
-    body: JSON.stringify(input),
-  });
+  return dataOrThrow(createMeetingTypeRequest({ body: input }));
 }
 
 export function fetchSlots(typeId: number): Promise<SlotDay[]> {
-  return requestJson(`/api/meeting-types/${typeId}/slots`);
+  return dataOrThrow(listSlots({ path: { id: typeId } }));
 }
 
 export function createBooking(input: CreateBookingInput): Promise<Booking> {
-  return requestJson("/api/bookings", {
-    method: "POST",
-    body: JSON.stringify(input),
-  });
+  return dataOrThrow(createBookingRequest({ body: input }));
 }
 
 export function fetchBookings(): Promise<Booking[]> {
-  return requestJson("/api/bookings");
+  return dataOrThrow(listBookings());
 }
 
 export function cancelBooking(id: number): Promise<Booking> {
-  return requestJson(`/api/bookings/${id}/cancel`, { method: "POST" });
+  return dataOrThrow(cancelBookingRequest({ path: { id } }));
 }

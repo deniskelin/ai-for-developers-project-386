@@ -14,7 +14,8 @@
       "scripts/**/*.{mjs,ts}",
       "*.{ts,json}",
       "!package-lock.json",
-      "!client/src/index.css"
+      "!client/src/index.css",
+      "!client/src/api/generated"
     ]
   },
   "formatter": {

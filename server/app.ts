@@ -152,7 +152,9 @@ export function createApp(db: Db, options: AppOptions = {}): Express {
   if (hasClientBuild) {
     app.use(express.static(clientDir));
     app.get(/.*/, (_req, res) => {
-      res.sendFile(path.join(clientDir, "index.html"));
+      // dotfiles: absolute путь может содержать каталоги вроде `.local`
+      // (например, worktree агента), а send по умолчанию их отклоняет.
+      res.sendFile(path.join(clientDir, "index.html"), { dotfiles: "allow" });
     });
   }
 

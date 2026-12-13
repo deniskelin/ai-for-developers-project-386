@@ -49,6 +49,14 @@ run = "npm run typecheck"
 description = "Проверить контракт API на TypeSpec"
 run = "npm run api:check"
 
+[tasks."api:generate"]
+description = "Собрать OpenAPI и клиентский SDK из TypeSpec"
+run = "npm run api:generate"
+
+[tasks."api:verify"]
+description = "Перегенерировать артефакты контракта и проверить, что они закоммичены"
+run = "npm run api:verify"
+
 [tasks.test]
 description = "Юнит- и интеграционные тесты"
 run = "npm run test"
@@ -63,7 +71,7 @@ depends = ["build"]
 run = "npm run smoke"
 
 [tasks.check]
-description = "Все проверки: линтер, типы, тесты, дымовой тест"
+description = "Все проверки: линтер, артефакты контракта, типы, тесты, дымовой тест"
 run = "npm run check"
 
 [tasks.ci]
