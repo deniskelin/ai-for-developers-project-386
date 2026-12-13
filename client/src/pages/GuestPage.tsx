@@ -65,7 +65,9 @@ export function GuestPage() {
             <CardHeader>
               <div className="flex items-start justify-between gap-4">
                 <CardTitle>{type.title}</CardTitle>
-                <Badge variant="secondary">{type.durationMin} мин</Badge>
+                <Badge variant="secondary" className="tabular-nums">
+                  {type.durationMin} мин
+                </Badge>
               </div>
               <CardDescription>{type.description}</CardDescription>
             </CardHeader>

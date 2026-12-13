@@ -110,7 +110,7 @@ export function BookingForm({
     <Card className="h-fit">
       <CardHeader>
         <CardTitle>Подтверждение</CardTitle>
-        <CardDescription>
+        <CardDescription className="tabular-nums">
           {formatLongDate(slot.date)}, {formatSlotRange(slot)}
         </CardDescription>
       </CardHeader>

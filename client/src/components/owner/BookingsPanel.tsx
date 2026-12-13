@@ -164,7 +164,7 @@ export function BookingsPanel({ onGoToTypes }: Props) {
             {bookings.map((booking) => (
               <tr key={booking.id} className="align-top">
                 <td className="px-4 py-3">
-                  <p className="font-medium whitespace-nowrap">
+                  <p className="font-medium whitespace-nowrap tabular-nums">
                     {formatBookingWhen(booking)}
                   </p>
                 </td>
@@ -180,7 +180,7 @@ export function BookingsPanel({ onGoToTypes }: Props) {
                 <td className="max-w-[220px] break-words px-4 py-3">
                   {booking.guestContact}
                 </td>
-                <td className="px-4 py-3 whitespace-nowrap">
+                <td className="px-4 py-3 whitespace-nowrap tabular-nums">
                   {formatBookingDuration(booking)}
                 </td>
                 <td className="px-4 py-3 text-right">
@@ -198,10 +198,10 @@ export function BookingsPanel({ onGoToTypes }: Props) {
             <CardHeader className="space-y-2">
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <CardTitle className="text-base">
+                  <CardTitle className="text-base tabular-nums">
                     {formatBookingWhen(booking)}
                   </CardTitle>
-                  <CardDescription>
+                  <CardDescription className="tabular-nums">
                     {formatBookingDuration(booking)}
                   </CardDescription>
                 </div>
