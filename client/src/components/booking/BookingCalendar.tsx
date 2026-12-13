@@ -10,8 +10,8 @@ import {
 } from "@/components/ui/card";
 import {
   buildWindow,
-  formatDateKey,
   formatDayNumber,
+  formatLongDate,
   formatMinutes,
   formatWeekday,
   isWeekend,
@@ -43,6 +43,7 @@ export function BookingCalendar({ meetingType, days, onReload }: Props) {
     firstAvailable,
   );
   const [selectedStart, setSelectedStart] = useState<number | null>(null);
+  const [conflict, setConflict] = useState(false);
 
   const leadingBlanks = (weekdayIndex(windowDates[0] ?? today) + 6) % 7;
   const trailingBlanks = (7 - ((leadingBlanks + windowDates.length) % 7)) % 7;
@@ -58,6 +59,13 @@ export function BookingCalendar({ meetingType, days, onReload }: Props) {
 
     setSelectedDate(date);
     setSelectedStart(null);
+    setConflict(false);
+  };
+
+  const handleConflict = () => {
+    setSelectedStart(null);
+    setConflict(true);
+    onReload();
   };
 
   return (
@@ -92,6 +100,7 @@ export function BookingCalendar({ meetingType, days, onReload }: Props) {
                 type="button"
                 disabled={!available}
                 aria-disabled={!available}
+                aria-label={`${formatLongDate(date)} — ${reason}`}
                 title={reason}
                 onClick={() => selectDay(date)}
                 className={cn(
@@ -126,7 +135,7 @@ export function BookingCalendar({ meetingType, days, onReload }: Props) {
         <div className="space-y-4">
           <div className="flex items-baseline justify-between gap-4">
             <h2 className="text-xl font-semibold">
-              {selectedDate ? formatDateKey(selectedDate) : "Выберите день"}
+              {selectedDate ? formatLongDate(selectedDate) : "Выберите день"}
             </h2>
             <span className="text-xs text-muted-foreground">Europe/Moscow</span>
           </div>
@@ -140,7 +149,10 @@ export function BookingCalendar({ meetingType, days, onReload }: Props) {
                     selectedStart === slot.startMin ? "default" : "outline"
                   }
                   size="sm"
-                  onClick={() => setSelectedStart(slot.startMin)}
+                  onClick={() => {
+                    setSelectedStart(slot.startMin);
+                    setConflict(false);
+                  }}
                 >
                   {formatMinutes(slot.startMin)}
                 </Button>
@@ -153,7 +165,16 @@ export function BookingCalendar({ meetingType, days, onReload }: Props) {
           )}
         </div>
 
-        {selectedDate && selectedStart !== null ? (
+        {conflict ? (
+          <Card className="h-fit">
+            <CardHeader>
+              <CardTitle>Время заняли</CardTitle>
+              <CardDescription>
+                Это время только что заняли. Выберите другой слот.
+              </CardDescription>
+            </CardHeader>
+          </Card>
+        ) : selectedDate && selectedStart !== null ? (
           <BookingForm
             key={`${selectedDate}-${selectedStart}`}
             meetingType={meetingType}
@@ -161,7 +182,7 @@ export function BookingCalendar({ meetingType, days, onReload }: Props) {
             startMin={selectedStart}
             endMin={selectedStart + meetingType.durationMin}
             onBooked={onReload}
-            onConflict={onReload}
+            onConflict={handleConflict}
             onClearSelection={() => setSelectedStart(null)}
           />
         ) : (

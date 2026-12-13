@@ -11,7 +11,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { ApiError, createBooking } from "@/lib/api";
-import { formatDateKey, formatSlotRange } from "@/lib/dates";
+import { formatLongDate, formatSlotRange } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 import { toFieldErrors } from "@/lib/validation";
 
@@ -42,7 +42,6 @@ export function BookingForm({
   const [comment, setComment] = useState("");
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
-  const [conflict, setConflict] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [booked, setBooked] = useState(false);
   const nameRef = useRef<HTMLInputElement>(null);
@@ -74,7 +73,6 @@ export function BookingForm({
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setFormError(null);
-    setConflict(false);
 
     const parsed = createBookingSchema.safeParse({
       meetingTypeId: meetingType.id,
@@ -88,6 +86,7 @@ export function BookingForm({
     if (!parsed.success) {
       const errors = toFieldErrors(parsed.error);
       setFieldErrors(errors);
+      setFormError("Проверьте поля");
       focusFirstField(errors);
       return;
     }
@@ -102,10 +101,10 @@ export function BookingForm({
     } catch (error) {
       if (error instanceof ApiError) {
         if (error.code === "SLOT_CONFLICT") {
-          setConflict(true);
           onConflict();
         } else if (error.fields && Object.keys(error.fields).length > 0) {
           setFieldErrors(error.fields);
+          setFormError(error.message);
           focusFirstField(error.fields);
         } else {
           setFormError(error.message);
@@ -130,11 +129,11 @@ export function BookingForm({
         <CardContent>
           <div className="space-y-3 rounded-lg border bg-muted/30 p-4">
             <div className="flex items-center gap-2 text-sm font-medium">
-              <Check className="size-4" />
+              <Check className="size-4" aria-hidden="true" />
               Бронь подтверждена
             </div>
             <p className="text-sm text-muted-foreground">
-              {meetingType.title} · {formatDateKey(date)} ·{" "}
+              {meetingType.title} · {formatLongDate(date)} ·{" "}
               {formatSlotRange(startMin, endMin)}
             </p>
             <Button variant="outline" size="sm" onClick={onClearSelection}>
@@ -151,26 +150,25 @@ export function BookingForm({
       <CardHeader>
         <CardTitle>Подтверждение</CardTitle>
         <CardDescription>
-          {formatDateKey(date)}, {formatSlotRange(startMin, endMin)}
+          {formatLongDate(date)}, {formatSlotRange(startMin, endMin)}
         </CardDescription>
       </CardHeader>
       <CardContent>
         <form className="space-y-4" onSubmit={handleSubmit} noValidate>
-          {conflict ? (
-            <div
-              role="alert"
-              className="rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive"
-            >
-              Это время только что заняли. Выберите другой слот.
-            </div>
-          ) : null}
-
           {formError ? (
             <div
               role="alert"
-              className="rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive"
+              className="space-y-2 rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive"
             >
-              {formError}
+              <p>{formError}</p>
+              <Button
+                type="submit"
+                variant="outline"
+                size="sm"
+                disabled={submitting}
+              >
+                Повторить
+              </Button>
             </div>
           ) : null}
 

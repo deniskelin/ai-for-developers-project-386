@@ -11,6 +11,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { fetchMeetingTypes, fetchSlots } from "@/lib/api";
+import { errorMessage } from "@/lib/errors";
 
 export function BookPage() {
   const { typeId } = useParams();
@@ -53,11 +54,7 @@ export function BookPage() {
           return;
         }
 
-        setTypeError(
-          error instanceof Error
-            ? error.message
-            : "Не удалось загрузить тип встречи",
-        );
+        setTypeError(errorMessage(error, "Не удалось загрузить тип встречи"));
       })
       .finally(() => {
         if (!cancelled) {
@@ -92,9 +89,7 @@ export function BookPage() {
         }
 
         setSlotsError(
-          error instanceof Error
-            ? error.message
-            : "Не удалось загрузить свободное время",
+          errorMessage(error, "Не удалось загрузить свободное время"),
         );
       })
       .finally(() => {

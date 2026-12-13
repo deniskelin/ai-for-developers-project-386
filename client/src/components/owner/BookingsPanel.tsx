@@ -10,7 +10,8 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { cancelBooking, fetchBookings } from "@/lib/api";
-import { formatDateKey, formatSlotRange } from "@/lib/dates";
+import { formatBookingWhen } from "@/lib/dates";
+import { errorMessage } from "@/lib/errors";
 
 type Props = {
   onGoToTypes: () => void;
@@ -33,9 +34,7 @@ export function BookingsPanel({ onGoToTypes }: Props) {
       setBookings(await fetchBookings());
     } catch (reason) {
       setError(
-        reason instanceof Error
-          ? reason.message
-          : "Не удалось загрузить предстоящие встречи",
+        errorMessage(reason, "Не удалось загрузить предстоящие встречи"),
       );
     } finally {
       setLoading(false);
@@ -55,9 +54,7 @@ export function BookingsPanel({ onGoToTypes }: Props) {
       setBookings((current) => current.filter((booking) => booking.id !== id));
       setConfirmingId(null);
     } catch (reason) {
-      setCancelError(
-        reason instanceof Error ? reason.message : "Не удалось отменить бронь",
-      );
+      setCancelError(errorMessage(reason, "Не удалось отменить бронь"));
     } finally {
       setCancellingId(null);
     }
@@ -81,7 +78,7 @@ export function BookingsPanel({ onGoToTypes }: Props) {
 
     return (
       <div className="flex flex-wrap items-center gap-1">
-        <span className="text-xs text-muted-foreground">Точно?</span>
+        <span className="text-xs text-muted-foreground">Точно отменить?</span>
         <Button
           size="sm"
           variant="outline"
@@ -169,9 +166,12 @@ export function BookingsPanel({ onGoToTypes }: Props) {
             {bookings.map((booking) => (
               <tr key={booking.id} className="align-top">
                 <td className="px-4 py-3">
-                  <p className="font-medium">{formatDateKey(booking.date)}</p>
-                  <p className="text-xs text-muted-foreground">
-                    {formatSlotRange(booking.startMin, booking.endMin)}
+                  <p className="font-medium whitespace-nowrap">
+                    {formatBookingWhen(
+                      booking.date,
+                      booking.startMin,
+                      booking.endMin,
+                    )}
                   </p>
                 </td>
                 <td className="px-4 py-3">{booking.meetingTypeTitle}</td>
@@ -208,10 +208,13 @@ export function BookingsPanel({ onGoToTypes }: Props) {
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <CardTitle className="text-base">
-                    {formatDateKey(booking.date)}
+                    {formatBookingWhen(
+                      booking.date,
+                      booking.startMin,
+                      booking.endMin,
+                    )}
                   </CardTitle>
                   <CardDescription>
-                    {formatSlotRange(booking.startMin, booking.endMin)} ·{" "}
                     {booking.endMin - booking.startMin} мин
                   </CardDescription>
                 </div>
@@ -227,7 +230,10 @@ export function BookingsPanel({ onGoToTypes }: Props) {
                   {booking.guestContact}
                 </p>
                 {booking.comment ? (
-                  <p className="mt-1 text-sm text-muted-foreground">
+                  <p
+                    className="mt-1 line-clamp-2 text-sm text-muted-foreground"
+                    title={booking.comment}
+                  >
                     {booking.comment}
                   </p>
                 ) : null}

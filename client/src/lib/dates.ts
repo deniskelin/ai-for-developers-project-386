@@ -23,18 +23,22 @@ function capitalize(value: string): string {
   return value.charAt(0).toUpperCase() + value.slice(1);
 }
 
+function parseDateKey(value: string): Date {
+  return new Date(`${value}T00:00:00.000Z`);
+}
+
 export function moscowToday(now = new Date()): string {
   return dateKeyFormatter.format(now);
 }
 
 export function addDays(date: string, days: number): string {
-  const value = new Date(`${date}T00:00:00.000Z`);
+  const value = parseDateKey(date);
   value.setUTCDate(value.getUTCDate() + days);
   return value.toISOString().slice(0, 10);
 }
 
 export function weekdayIndex(date: string): number {
-  return new Date(`${date}T00:00:00.000Z`).getUTCDay();
+  return parseDateKey(date).getUTCDay();
 }
 
 export function isWeekend(date: string): boolean {
@@ -49,18 +53,16 @@ export function buildWindow(
   return Array.from({ length: days }, (_, offset) => addDays(today, offset));
 }
 
-export function formatDateKey(date: string): string {
-  return capitalize(
-    fullDateFormatter.format(new Date(`${date}T00:00:00.000Z`)),
-  );
+export function formatLongDate(date: string): string {
+  return capitalize(fullDateFormatter.format(parseDateKey(date)));
 }
 
 export function formatWeekday(date: string): string {
-  return weekdayFormatter.format(new Date(`${date}T00:00:00.000Z`));
+  return weekdayFormatter.format(parseDateKey(date));
 }
 
 export function formatDayNumber(date: string): string {
-  return dayNumberFormatter.format(new Date(`${date}T00:00:00.000Z`));
+  return dayNumberFormatter.format(parseDateKey(date));
 }
 
 export function formatMinutes(minutes: number): string {
@@ -76,5 +78,5 @@ export function formatBookingWhen(
   startMin: number,
   endMin: number,
 ): string {
-  return `${formatDateKey(date)}, ${formatSlotRange(startMin, endMin)}`;
+  return `${formatLongDate(date)}, ${formatSlotRange(startMin, endMin)}`;
 }

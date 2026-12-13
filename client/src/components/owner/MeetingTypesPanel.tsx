@@ -17,6 +17,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { ApiError, createMeetingType, fetchMeetingTypes } from "@/lib/api";
+import { errorMessage } from "@/lib/errors";
 import { cn } from "@/lib/utils";
 import { toFieldErrors } from "@/lib/validation";
 
@@ -46,11 +47,7 @@ export function MeetingTypesPanel() {
     try {
       setTypes(await fetchMeetingTypes());
     } catch (reason) {
-      setError(
-        reason instanceof Error
-          ? reason.message
-          : "Не удалось загрузить типы встреч",
-      );
+      setError(errorMessage(reason, "Не удалось загрузить типы встреч"));
     } finally {
       setLoading(false);
     }
@@ -270,6 +267,20 @@ export function MeetingTypesPanel() {
               Создайте первый тип в форме выше — он сразу появится у гостей.
             </CardDescription>
           </CardHeader>
+          <CardContent>
+            <Button
+              variant="outline"
+              onClick={() => {
+                titleRef.current?.scrollIntoView({
+                  behavior: "smooth",
+                  block: "center",
+                });
+                titleRef.current?.focus();
+              }}
+            >
+              Создать тип
+            </Button>
+          </CardContent>
         </Card>
       ) : null}
 
