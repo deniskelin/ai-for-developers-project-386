@@ -22,6 +22,16 @@ jobs:
           install: true
           cache: true
 
+      - name: Cache Playwright browsers
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+          restore-keys: playwright-${{ runner.os }}-
+
+      - name: Install Playwright Chromium
+        run: mise exec -- npx playwright install --with-deps chromium
+
       - name: Run checks
         run: mise run ci
 

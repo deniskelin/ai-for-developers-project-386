@@ -12,6 +12,9 @@ data/
 
 # Тесты и инструменты
 coverage/
+test-results/
+playwright-report/
+blob-report/
 .env
 .env.*
 !.env.example

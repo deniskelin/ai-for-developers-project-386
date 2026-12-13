@@ -70,12 +70,21 @@ description = "Собрать приложение и проверить зап�
 depends = ["build"]
 run = "npm run smoke"
 
+[tasks.e2e]
+description = "Playwright: браузерный сценарий записи и конфликта против собранного сервера"
+depends = ["build"]
+run = "npm run e2e"
+
+[tasks."e2e:install"]
+description = "Установить браузер Chromium для Playwright (npm ci браузер не ставит)"
+run = "npx playwright install chromium"
+
 [tasks.check]
-description = "Все проверки: линтер, артефакты контракта, типы, тесты, дымовой тест"
+description = "Все проверки: линтер, артефакты контракта, типы, тесты, дымовой тест, E2E"
 run = "npm run check"
 
 [tasks.ci]
-description = "Поставить зависимости и прогнать все проверки (для CI)"
+description = "Поставить зависимости и прогнать все проверки (для CI; браузер ставится отдельным шагом)"
 depends = ["install"]
 run = "npm run check"
 
