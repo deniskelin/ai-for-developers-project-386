@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.3.0](https://github.com/deniskelin/ai-for-developers-project-386/compare/v0.2.0...v0.3.0) (2026-12-13)
+
+
+### Features
+
+* **api:** generate client SDK from TypeSpec ([0610988](https://github.com/deniskelin/ai-for-developers-project-386/commit/0610988c34bcecc98322fe2c5f5acc40af93a426)), closes [#19](https://github.com/deniskelin/ai-for-developers-project-386/issues/19)
+
+
+### Bug Fixes
+
+* type SDK adapter and make E2E runnable from a fresh clone ([d10c1e0](https://github.com/deniskelin/ai-for-developers-project-386/commit/d10c1e03bd1da9d8c2557e6569173f3d71240c64)), closes [#17](https://github.com/deniskelin/ai-for-developers-project-386/issues/17)
+
 ## [0.2.0](https://github.com/deniskelin/ai-for-developers-project-386/compare/v0.1.0...v0.2.0) (2026-12-13)
 
 
