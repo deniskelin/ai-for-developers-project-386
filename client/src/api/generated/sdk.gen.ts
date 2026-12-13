@@ -51,11 +51,13 @@ export const createMeetingType = <ThrowOnError extends boolean = false>(options:
 });
 
 /**
- * Свободные слоты типа встречи на ближайшие 14 дней. Возвращаются все дни
- * окна, включая выходные и полностью занятые дни с пустым `slots`.
- * Кандидаты идут каждые 30 минут с 10:00, только по будням; слот должен
- * целиком влезать до 18:00, прошедшие старты и пересечения с активными
- * бронями любого типа исключены. Дни и слоты отсортированы по возрастанию.
+ * Свободные слоты типа встречи в окне бронирования: 14 календарных дней,
+ * начиная с сегодняшнего дня по Europe/Moscow. Возвращаются все дни окна,
+ * включая выходные и полностью занятые дни с пустым `slots`.
+ * Кандидаты идут каждые 30 минут с 10:00, только по будням; длительность
+ * слота равна `durationMin` типа встречи, и слот должен целиком влезать
+ * до 18:00. Прошедшие старты и пересечения с активными бронями любого типа
+ * исключены. Дни и слоты отсортированы по возрастанию.
  */
 export const listSlots = <ThrowOnError extends boolean = false>(options: Options<ListSlotsData, ThrowOnError>): RequestResult<ListSlotsResponses, ListSlotsErrors, ThrowOnError> => (options.client ?? client).get<ListSlotsResponses, ListSlotsErrors, ThrowOnError>({ url: '/api/meeting-types/{id}/slots', ...options });
 
