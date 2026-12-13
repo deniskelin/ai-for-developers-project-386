@@ -13,15 +13,10 @@ import {
   formatDayNumber,
   formatDays,
   formatLongDate,
-  monthGrid,
-  monthLabel,
-  monthOf,
-  monthsBetween,
+  formatWeekday,
 } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 import { BookingForm } from "./BookingForm";
-
-const WEEKDAY_HEADERS = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"];
 
 type Props = {
   meetingType: MeetingType;
@@ -38,48 +33,24 @@ export function BookingCalendar({
   onBooked,
   onReload,
 }: Props) {
-  const months = useMemo(() => {
-    if (days.length === 0) {
-      return [];
-    }
-
-    return monthsBetween(days[0].date, days[days.length - 1].date);
-  }, [days]);
+  const visibleDays = useMemo(() => days.slice(0, BOOKING_WINDOW_DAYS), [days]);
 
   const slotsByDate = useMemo(
-    () => new Map(days.map((day) => [day.date, day.slots])),
-    [days],
+    () => new Map(visibleDays.map((day) => [day.date, day.slots])),
+    [visibleDays],
   );
 
-  const firstAvailable = days.find((day) => day.slots.length > 0)?.date ?? null;
-  const initialMonth = firstAvailable
-    ? monthOf(firstAvailable)
-    : (months[0] ?? "");
-  const [monthIndex, setMonthIndex] = useState(
-    Math.max(0, months.indexOf(initialMonth)),
-  );
+  const firstAvailable =
+    visibleDays.find((day) => day.slots.length > 0)?.date ?? null;
   const [selectedDate, setSelectedDate] = useState<string | null>(
     firstAvailable,
   );
   const [selectedStart, setSelectedStart] = useState<number | null>(null);
   const [conflict, setConflict] = useState(false);
 
-  const month = months[monthIndex] ?? months[0] ?? "";
-  const cells = useMemo(() => (month ? monthGrid(month) : []), [month]);
   const selectedSlots = selectedDate
     ? (slotsByDate.get(selectedDate) ?? [])
     : [];
-
-  const changeMonth = (direction: 1 | -1) => {
-    const next = Math.min(
-      Math.max(monthIndex + direction, 0),
-      months.length - 1,
-    );
-    setMonthIndex(next);
-    setSelectedDate(null);
-    setSelectedStart(null);
-    setConflict(false);
-  };
 
   const selectDay = (date: string) => {
     if ((slotsByDate.get(date)?.length ?? 0) === 0) {
@@ -103,92 +74,48 @@ export function BookingCalendar({
     onBooked(booking);
   };
 
-  if (!month) {
-    return null;
-  }
-
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
       <div className="space-y-6">
-        <div className="space-y-3">
-          <div className="flex items-center justify-between gap-4">
-            <h2 className="text-lg font-semibold">{monthLabel(month)}</h2>
-            <div className="flex gap-1">
-              <Button
-                variant="ghost"
-                size="icon"
-                aria-label="Предыдущий месяц"
-                onClick={() => changeMonth(-1)}
-                disabled={monthIndex === 0}
+        <div className="grid grid-cols-7 gap-1 sm:gap-2">
+          {visibleDays.map((day) => {
+            const { date, slots: dateSlots } = day;
+            const available = dateSlots.length > 0;
+            const selected = available && date === selectedDate;
+            const reason = available
+              ? `${dateSlots.length} слотов`
+              : isWeekend(date)
+                ? "Выходной"
+                : "Нет свободного времени";
+
+            return (
+              <button
+                key={date}
+                type="button"
+                disabled={!available}
+                aria-disabled={!available}
+                aria-current={selected ? "date" : undefined}
+                aria-label={`${formatLongDate(date)} — ${reason}`}
+                title={reason}
+                onClick={() => selectDay(date)}
+                className={cn(
+                  "rounded-lg border px-1 py-2 text-center transition-colors",
+                  selected
+                    ? "border-primary bg-primary text-primary-foreground"
+                    : available
+                      ? "bg-background hover:bg-accent"
+                      : "cursor-not-allowed border-dashed bg-muted/40 text-muted-foreground/50",
+                )}
               >
-                ←
-              </Button>
-              <Button
-                variant="ghost"
-                size="icon"
-                aria-label="Следующий месяц"
-                onClick={() => changeMonth(1)}
-                disabled={monthIndex === months.length - 1}
-              >
-                →
-              </Button>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-7 gap-1 text-center text-[10px] font-medium tracking-wide text-muted-foreground uppercase sm:gap-2">
-            {WEEKDAY_HEADERS.map((label) => (
-              <span key={label}>{label}</span>
-            ))}
-          </div>
-
-          <div className="grid grid-cols-7 gap-1 sm:gap-2">
-            {cells.map((date, index) => {
-              if (!date) {
-                return (
-                  <span
-                    // biome-ignore lint/suspicious/noArrayIndexKey: calendar blanks
-                    key={`blank-${index}`}
-                    aria-hidden="true"
-                  />
-                );
-              }
-
-              const dateSlots = slotsByDate.get(date);
-              const available = (dateSlots?.length ?? 0) > 0;
-              const selected = available && date === selectedDate;
-              const outsideWindow = dateSlots === undefined;
-              const reason = available
-                ? `${dateSlots?.length ?? 0} слотов`
-                : outsideWindow
-                  ? "Вне окна бронирования"
-                  : isWeekend(date)
-                    ? "Выходной"
-                    : "Нет свободного времени";
-
-              return (
-                <button
-                  key={date}
-                  type="button"
-                  disabled={!available}
-                  aria-disabled={!available}
-                  aria-current={selected ? "date" : undefined}
-                  aria-label={`${formatLongDate(date)} — ${reason}`}
-                  title={reason}
-                  onClick={() => selectDay(date)}
-                  className={cn(
-                    "flex aspect-square items-center justify-center rounded-lg border text-sm transition-colors",
-                    selected
-                      ? "border-primary bg-primary text-primary-foreground"
-                      : available
-                        ? "bg-background hover:bg-accent"
-                        : "cursor-not-allowed border-dashed bg-muted/40 text-muted-foreground/50",
-                  )}
-                >
+                <span className="block text-[10px] uppercase opacity-80">
+                  {formatWeekday(date)}
+                </span>
+                <span className="block text-base font-semibold">
                   {formatDayNumber(date)}
-                </button>
-              );
-            })}
-          </div>
+                </span>
+              </button>
+            );
+          })}
         </div>
 
         <div className="space-y-4">
@@ -232,7 +159,7 @@ export function BookingCalendar({
             )
           ) : (
             <p className="text-sm text-muted-foreground">
-              Дни без свободного времени неактивны.
+              Выберите доступный день.
             </p>
           )}
         </div>

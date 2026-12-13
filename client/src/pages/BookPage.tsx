@@ -7,7 +7,7 @@ import { BookingConfirmation } from "@/components/booking/BookingConfirmation";
 import { MessageCard } from "@/components/message-card";
 import { Button } from "@/components/ui/button";
 import { fetchMeetingTypes, fetchSlots } from "@/lib/api";
-import { CALENDAR_CELLS, formatDays } from "@/lib/dates";
+import { formatDays } from "@/lib/dates";
 import { errorMessage } from "@/lib/errors";
 
 export function BookPage() {
@@ -153,7 +153,7 @@ export function BookPage() {
           {initialSlotsLoading ? (
             <div className="space-y-4" aria-busy="true">
               <div className="grid grid-cols-7 gap-2">
-                {Array.from({ length: CALENDAR_CELLS }).map((_, index) => (
+                {Array.from({ length: BOOKING_WINDOW_DAYS }).map((_, index) => (
                   <div
                     // biome-ignore lint/suspicious/noArrayIndexKey: skeleton
                     key={index}

@@ -1,4 +1,5 @@
 import type { MeetingType, SlotDay } from "@shared/schema";
+import { addDays } from "@shared/time";
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes } from "react-router";
@@ -22,6 +23,11 @@ const tuesday: SlotDay = {
   date: "2026-12-15",
   slots: [{ startMin: 600, endMin: 630 }],
 };
+
+const fourteenDays: SlotDay[] = Array.from({ length: 14 }, (_, offset) => ({
+  date: addDays("2026-12-14", offset),
+  slots: [{ startMin: 600, endMin: 630 }],
+}));
 
 type StubOptions = {
   initialDays?: SlotDay[];
@@ -214,5 +220,39 @@ describe("запись гостя", () => {
     expect(
       screen.getByText("Знакомство · Пн, 14 декабря, 10:00–10:30"),
     ).toBeInTheDocument();
+  });
+
+  it("показывает 14 дней и не рендерит день вне окна", async () => {
+    stubApi({
+      initialDays: [
+        ...fourteenDays,
+        { date: addDays("2026-12-14", 14), slots: fourteenDays[0].slots },
+      ],
+      slotsAfterReload: fourteenDays,
+    });
+
+    renderBookPage();
+
+    const days = await screen.findAllByRole("button", { name: / — / });
+
+    expect(days).toHaveLength(14);
+    expect(days[0]).toHaveTextContent("Пн");
+    expect(days[0]).toHaveTextContent("14");
+    expect(
+      screen.queryByRole("button", { name: /28 декабря/ }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("не предлагает переключать месяцы", async () => {
+    renderBookPage();
+
+    await screen.findByRole("button", { name: /14 декабря/ });
+
+    expect(
+      screen.queryByRole("button", { name: "Предыдущий месяц" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Следующий месяц" }),
+    ).not.toBeInTheDocument();
   });
 });
