@@ -93,7 +93,7 @@ describe("POST /api/bookings", () => {
   it("отклоняет дату вне окна", async () => {
     const response = await request(app)
       .post("/api/bookings")
-      .send(bookingBody({ date: "2026-12-28" }));
+      .send(bookingBody({ date: "2027-01-20" }));
 
     expect(response.status).toBe(422);
     expect(response.body.error.fields.date).toBe("Дата вне окна бронирования");

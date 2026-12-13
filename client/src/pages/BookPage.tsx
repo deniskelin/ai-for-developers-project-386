@@ -108,6 +108,7 @@ export function BookPage() {
   };
 
   const initialSlotsLoading = loadingSlots && slots === null;
+  const hasAvailableSlots = slots?.some((day) => day.slots.length > 0) ?? false;
 
   return (
     <div className="space-y-6">
@@ -150,7 +151,7 @@ export function BookPage() {
           {initialSlotsLoading ? (
             <div className="space-y-4" aria-busy="true">
               <div className="grid grid-cols-7 gap-2">
-                {Array.from({ length: 14 }).map((_, index) => (
+                {Array.from({ length: 42 }).map((_, index) => (
                   <div
                     // biome-ignore lint/suspicious/noArrayIndexKey: skeleton
                     key={index}
@@ -176,12 +177,12 @@ export function BookPage() {
             </Card>
           ) : null}
 
-          {!loadingSlots && !slotsError && slots?.length === 0 ? (
+          {!loadingSlots && !slotsError && slots && !hasAvailableSlots ? (
             <Card>
               <CardHeader>
                 <CardTitle>Свободного времени нет</CardTitle>
                 <CardDescription>
-                  На ближайшие 14 дней все слоты заняты. Попробуйте заглянуть
+                  На ближайший месяц все слоты заняты. Попробуйте заглянуть
                   позже.
                 </CardDescription>
               </CardHeader>
@@ -193,7 +194,7 @@ export function BookPage() {
             </Card>
           ) : null}
 
-          {!slotsError && slots && slots.length > 0 ? (
+          {!slotsError && slots && hasAvailableSlots ? (
             <BookingCalendar
               meetingType={type}
               days={slots}

@@ -10,7 +10,7 @@ const steps = [
   },
   {
     title: "Выберите свободное время",
-    description: "Показываем только свободные слоты на ближайшие 14 дней.",
+    description: "Показываем только свободные слоты на ближайший месяц.",
   },
   {
     title: "Подтвердите бронь",
@@ -19,7 +19,7 @@ const steps = [
 ];
 
 const keyFacts = [
-  { icon: CalendarDays, text: "14 дней вперёд" },
+  { icon: CalendarDays, text: "30 дней вперёд" },
   { icon: Clock, text: "Будни, 10:00–18:00" },
   { icon: Check, text: "Без регистрации" },
 ];
@@ -32,7 +32,7 @@ export function LandingPage() {
           Записаться на звонок — без регистрации
         </h1>
         <p className="max-w-2xl text-lg text-muted-foreground">
-          Выберите тип встречи и свободное время на ближайшие 14 дней. Встречи
+          Выберите тип встречи и свободное время на ближайший месяц. Встречи
           проходят по будням с 10:00 до 18:00.
         </p>
         <Button asChild size="lg">

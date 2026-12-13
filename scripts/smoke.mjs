@@ -96,10 +96,10 @@ try {
     throw new Error(`Не удалось получить слоты: ${JSON.stringify(slots)}`);
   }
 
-  const day = slots.body.at(-1);
-  const slot = day.slots[0];
-  if (!slot) {
-    throw new Error(`В последнем дне нет слотов: ${JSON.stringify(day)}`);
+  const day = [...slots.body].reverse().find((item) => item.slots.length > 0);
+  const slot = day?.slots[0];
+  if (!day || !slot) {
+    throw new Error(`В окне нет свободных слотов: ${JSON.stringify(slots)}`);
   }
 
   const booking = await postJson("/api/bookings", {

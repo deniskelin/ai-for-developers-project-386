@@ -5,18 +5,6 @@ import { createDb, type Db } from "../server/db";
 
 export const NOW = new Date("2026-12-14T06:00:00.000Z");
 export const LATER_TODAY = new Date("2026-12-14T09:30:00.000Z");
-export const WEEKDAYS = [
-  "2026-12-14",
-  "2026-12-15",
-  "2026-12-16",
-  "2026-12-17",
-  "2026-12-18",
-  "2026-12-21",
-  "2026-12-22",
-  "2026-12-23",
-  "2026-12-24",
-  "2026-12-25",
-];
 
 export function createTestContext(getNow: () => Date = () => NOW): {
   db: Db;

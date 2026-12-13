@@ -36,34 +36,29 @@ export function buildSlotDays(params: {
 
   for (let offset = 0; offset < BOOKING_WINDOW_DAYS; offset += 1) {
     const date = addDays(today, offset);
-
-    if (isWeekend(date)) {
-      continue;
-    }
-
     const slots: Slot[] = [];
 
-    for (const startMin of slotStarts(durationMin)) {
-      if (isPastStart(date, startMin, today, nowMinutes)) {
-        continue;
-      }
+    if (!isWeekend(date)) {
+      for (const startMin of slotStarts(durationMin)) {
+        if (isPastStart(date, startMin, today, nowMinutes)) {
+          continue;
+        }
 
-      const endMin = startMin + durationMin;
-      const overlaps = bookings.some(
-        (booking) =>
-          booking.date === date &&
-          booking.startMin < endMin &&
-          booking.endMin > startMin,
-      );
+        const endMin = startMin + durationMin;
+        const overlaps = bookings.some(
+          (booking) =>
+            booking.date === date &&
+            booking.startMin < endMin &&
+            booking.endMin > startMin,
+        );
 
-      if (!overlaps) {
-        slots.push({ startMin, endMin });
+        if (!overlaps) {
+          slots.push({ startMin, endMin });
+        }
       }
     }
 
-    if (slots.length > 0) {
-      days.push({ date, slots });
-    }
+    days.push({ date, slots });
   }
 
   return days;

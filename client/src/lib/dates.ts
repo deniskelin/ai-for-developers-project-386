@@ -1,13 +1,3 @@
-const MOSCOW_TIME_ZONE = "Europe/Moscow";
-export const BOOKING_WINDOW_DAYS = 14;
-
-const dateKeyFormatter = new Intl.DateTimeFormat("en-CA", {
-  timeZone: MOSCOW_TIME_ZONE,
-});
-const weekdayFormatter = new Intl.DateTimeFormat("ru-RU", {
-  weekday: "short",
-  timeZone: "UTC",
-});
 const dayNumberFormatter = new Intl.DateTimeFormat("ru-RU", {
   day: "numeric",
   timeZone: "UTC",
@@ -15,6 +5,10 @@ const dayNumberFormatter = new Intl.DateTimeFormat("ru-RU", {
 const fullDateFormatter = new Intl.DateTimeFormat("ru-RU", {
   weekday: "short",
   day: "numeric",
+  month: "long",
+  timeZone: "UTC",
+});
+const monthFormatter = new Intl.DateTimeFormat("ru-RU", {
   month: "long",
   timeZone: "UTC",
 });
@@ -27,14 +21,51 @@ function parseDateKey(value: string): Date {
   return new Date(`${value}T00:00:00.000Z`);
 }
 
-export function moscowToday(now = new Date()): string {
-  return dateKeyFormatter.format(now);
+function parseMonthKey(value: string): Date {
+  const [year, month] = value.split("-").map(Number);
+  return new Date(Date.UTC(year, month - 1, 1));
 }
 
-export function addDays(date: string, days: number): string {
-  const value = parseDateKey(date);
-  value.setUTCDate(value.getUTCDate() + days);
-  return value.toISOString().slice(0, 10);
+export function monthOf(date: string): string {
+  return date.slice(0, 7);
+}
+
+export function monthsBetween(startDate: string, endDate: string): string[] {
+  const cursor = parseMonthKey(monthOf(startDate));
+  const end = parseMonthKey(monthOf(endDate));
+  const months: string[] = [];
+
+  while (cursor <= end) {
+    months.push(
+      `${cursor.getUTCFullYear()}-${String(cursor.getUTCMonth() + 1).padStart(
+        2,
+        "0",
+      )}`,
+    );
+    cursor.setUTCMonth(cursor.getUTCMonth() + 1);
+  }
+
+  return months;
+}
+
+export function monthLabel(monthKey: string): string {
+  const date = parseMonthKey(monthKey);
+  return `${capitalize(monthFormatter.format(date))} ${date.getUTCFullYear()}`;
+}
+
+export function monthGrid(monthKey: string): (string | null)[] {
+  const first = parseMonthKey(monthKey);
+  const daysInMonth = new Date(
+    Date.UTC(first.getUTCFullYear(), first.getUTCMonth() + 1, 0),
+  ).getUTCDate();
+  const leading = (first.getUTCDay() + 6) % 7;
+  const cells: (string | null)[] = Array.from({ length: 42 }, () => null);
+
+  for (let day = 1; day <= daysInMonth; day += 1) {
+    cells[leading + day - 1] = `${monthKey}-${String(day).padStart(2, "0")}`;
+  }
+
+  return cells;
 }
 
 export function weekdayIndex(date: string): number {
@@ -46,19 +77,8 @@ export function isWeekend(date: string): boolean {
   return day === 0 || day === 6;
 }
 
-export function buildWindow(
-  today = moscowToday(),
-  days = BOOKING_WINDOW_DAYS,
-): string[] {
-  return Array.from({ length: days }, (_, offset) => addDays(today, offset));
-}
-
 export function formatLongDate(date: string): string {
   return capitalize(fullDateFormatter.format(parseDateKey(date)));
-}
-
-export function formatWeekday(date: string): string {
-  return weekdayFormatter.format(parseDateKey(date));
 }
 
 export function formatDayNumber(date: string): string {

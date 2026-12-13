@@ -8,8 +8,25 @@ import {
   insertBooking,
   LATER_TODAY,
   NOW,
-  WEEKDAYS,
 } from "./helpers";
+
+const FIRST_DAY = "2026-12-14";
+const LAST_DAY = "2027-01-12";
+
+type TestDay = {
+  date: string;
+  slots: { startMin: number; endMin: number }[];
+};
+
+function dayAt(body: TestDay[], date: string): TestDay {
+  const day = body.find((item) => item.date === date);
+
+  if (!day) {
+    throw new Error(`В ответе нет дня ${date}`);
+  }
+
+  return day;
+}
 
 describe("GET /api/meeting-types/:id/slots", () => {
   let db: Db;
@@ -27,18 +44,20 @@ describe("GET /api/meeting-types/:id/slots", () => {
     db.close();
   });
 
-  it("отдаёт 14 дней, только будни и слоты по 30 минут", async () => {
+  it("отдаёт все 30 дней окна, включая выходные", async () => {
     const response = await request(app).get("/api/meeting-types/1/slots");
 
     expect(response.status).toBe(200);
-    expect(response.body.map((day: { date: string }) => day.date)).toEqual(
-      WEEKDAYS,
-    );
+    expect(response.body).toHaveLength(30);
+    expect(response.body[0].date).toBe(FIRST_DAY);
+    expect(response.body.at(-1).date).toBe(LAST_DAY);
 
-    const monday = response.body[0];
+    const monday = dayAt(response.body, "2026-12-14");
     expect(monday.slots[0]).toEqual({ startMin: 600, endMin: 630 });
     expect(monday.slots.at(-1)).toEqual({ startMin: 1050, endMin: 1080 });
     expect(monday.slots).toHaveLength(16);
+
+    expect(dayAt(response.body, "2026-12-19").slots).toEqual([]);
   });
 
   it("не предлагает слот, который не влезает до 18:00", async () => {
@@ -47,7 +66,7 @@ describe("GET /api/meeting-types/:id/slots", () => {
       `/api/meeting-types/${typeId}/slots`,
     );
 
-    const monday = response.body[0];
+    const monday = dayAt(response.body, "2026-12-14");
     expect(monday.slots.at(-1)).toEqual({ startMin: 1020, endMin: 1080 });
     expect(
       monday.slots.some((slot: { startMin: number }) => slot.startMin === 1050),
@@ -60,7 +79,7 @@ describe("GET /api/meeting-types/:id/slots", () => {
       `/api/meeting-types/${typeId}/slots`,
     );
 
-    expect(response.body[0].slots.at(-1)).toEqual({
+    expect(dayAt(response.body, "2026-12-14").slots.at(-1)).toEqual({
       startMin: 1050,
       endMin: 1065,
     });
@@ -71,7 +90,10 @@ describe("GET /api/meeting-types/:id/slots", () => {
 
     const response = await request(app).get("/api/meeting-types/1/slots");
 
-    expect(response.body[0].slots[0]).toEqual({ startMin: 780, endMin: 810 });
+    expect(dayAt(response.body, "2026-12-14").slots[0]).toEqual({
+      startMin: 780,
+      endMin: 810,
+    });
   });
 
   it("исключает слот, занятый бронью того же типа", async () => {
@@ -84,7 +106,7 @@ describe("GET /api/meeting-types/:id/slots", () => {
     const response = await request(app).get("/api/meeting-types/1/slots");
 
     expect(
-      response.body[0].slots.some(
+      dayAt(response.body, "2026-12-14").slots.some(
         (slot: { startMin: number }) => slot.startMin === 840,
       ),
     ).toBe(false);
@@ -101,7 +123,7 @@ describe("GET /api/meeting-types/:id/slots", () => {
     const response = await request(app).get(
       `/api/meeting-types/${typeId}/slots`,
     );
-    const starts = response.body[0].slots.map(
+    const starts = dayAt(response.body, "2026-12-14").slots.map(
       (slot: { startMin: number }) => slot.startMin,
     );
 
@@ -121,21 +143,31 @@ describe("GET /api/meeting-types/:id/slots", () => {
     const response = await request(app).get("/api/meeting-types/1/slots");
 
     expect(
-      response.body[0].slots.some(
+      dayAt(response.body, "2026-12-14").slots.some(
         (slot: { startMin: number }) => slot.startMin === 840,
       ),
     ).toBe(true);
   });
 
-  it("возвращает пустой массив, если всё занято", async () => {
-    for (const date of WEEKDAYS) {
+  it("возвращает пустые слоты у всех дней, если всё занято", async () => {
+    for (let offset = 0; offset < 30; offset += 1) {
+      const date = new Date(
+        Date.UTC(2026, 11, 14) + offset * 24 * 60 * 60 * 1000,
+      )
+        .toISOString()
+        .slice(0, 10);
       insertBooking(db, { date, startMin: 600, endMin: 1080 });
     }
 
     const response = await request(app).get("/api/meeting-types/1/slots");
 
     expect(response.status).toBe(200);
-    expect(response.body).toEqual([]);
+    expect(response.body).toHaveLength(30);
+    expect(
+      response.body.every(
+        (day: { slots: unknown[] }) => day.slots.length === 0,
+      ),
+    ).toBe(true);
   });
 
   it("отдаёт 404 для неизвестного типа", async () => {
