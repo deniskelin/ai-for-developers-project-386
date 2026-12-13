@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.1](https://github.com/deniskelin/ai-for-developers-project-386/compare/v0.4.0...v0.4.1) (2026-12-13)
+
+
+### Bug Fixes
+
+* закрыть замечания финального чека ([#28](https://github.com/deniskelin/ai-for-developers-project-386/issues/28)) ([3d22348](https://github.com/deniskelin/ai-for-developers-project-386/commit/3d223489702e3cffa1f66da602491e11fd7fbc24)), closes [#27](https://github.com/deniskelin/ai-for-developers-project-386/issues/27)
+
 ## [0.4.0](https://github.com/deniskelin/ai-for-developers-project-386/compare/v0.3.0...v0.4.0) (2026-12-13)
 
 
