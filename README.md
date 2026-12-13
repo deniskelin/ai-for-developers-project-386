@@ -129,6 +129,12 @@ mise run check
 
 Git-хуки ставятся автоматически после `mise install`: `pre-commit` запускает `npm run check`, `commit-msg` проверяет формат коммита. Коммиты — [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `chore:` и т. д.). Правила проекта — в `AGENTS.md`.
 
+## Релизы
+
+Релизы собирает [release-please](https://github.com/googleapis/release-please-action). На push в `master` он открывает PR с новой версией и `CHANGELOG.md`, собранным из Conventional Commits. Мерж этого PR создаёт тег `vX.Y.Z` и GitHub Release. Текущая версия хранится в `package.json` и `.release-please-manifest.json`.
+
+Чтобы проверки запускались и на релизном PR, добавьте секрет `RELEASE_PLEASE_TOKEN` — PAT с доступом к contents и pull requests. Без него используется `GITHUB_TOKEN`: PR будет создан, но CI на нём не запустится.
+
 ### Docker
 
 Образ собирается в два этапа: сначала клиент через Vite и сервер через esbuild, затем в чистый `node:22-bookworm-slim` копируются собранные файлы и `node_modules` без dev-зависимостей.
