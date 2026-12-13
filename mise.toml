@@ -53,6 +53,10 @@ run = "npm run api:check"
 description = "Юнит- и интеграционные тесты"
 run = "npm run test"
 
+[tasks."test:client"]
+description = "Клиентские тесты BookPage и BookingsPanel"
+run = "npm run test -- --project client"
+
 [tasks.smoke]
 description = "Собрать приложение и проверить запуск, API и отдачу страницы"
 depends = ["build"]
@@ -60,8 +64,16 @@ run = "npm run smoke"
 
 [tasks.check]
 description = "Все проверки: линтер, типы, тесты, дымовой тест"
+run = "npm run check"
+
+[tasks.ci]
+description = "Поставить зависимости и прогнать все проверки (для CI)"
 depends = ["install"]
 run = "npm run check"
+
+[tasks.format]
+description = "Линтер и форматирование с правками"
+run = "npm run lint:fix"
 
 [tasks.dev]
 description = "Запустить API и Vite как демоны mise"

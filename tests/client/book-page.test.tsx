@@ -1,4 +1,3 @@
-// @vitest-environment jsdom
 import type { MeetingType, SlotDay } from "@shared/schema";
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";

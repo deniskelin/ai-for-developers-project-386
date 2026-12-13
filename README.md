@@ -86,7 +86,8 @@ client/         React + Vite + shadcn/ui
 server/         Express, SQLite, API
 shared/         Zod-схемы и общие типы
 api/            TypeSpec-контракт API
-tests/          Vitest: API на supertest, клиент на Testing Library
+tests/server/   API-тесты на supertest
+tests/client/   Клиентские тесты на Testing Library
 scripts/        дымовой тест
 mise.toml       версии инструментов, задачи, демоны
 hk.pkl          git-хуки
@@ -124,7 +125,7 @@ mise run install      # npm-зависимости
 mise run check
 ```
 
-Команда запускает линтер, проверку TypeSpec-контракта, проверку типов, тесты, сборку и дымовой тест: собирает приложение, стартует сервер, проходит сценарий записи (создание типа → слот → бронь → отмена) и проверяет `/health`, `/` и `/booking`. Ту же команду вызывает GitHub Actions на каждый push (`.github/workflows/ci.yml`).
+Команда запускает линтер, проверку TypeSpec-контракта, проверку типов, тесты, сборку и дымовой тест: собирает приложение, стартует сервер, проходит сценарий записи (создание типа → слот → бронь → отмена) и проверяет `/health`, `/` и `/booking`. Ту же команду вызывает GitHub Actions на каждый push (`.github/workflows/ci.yml`). Для чистой установки зависимостей — `mise run ci`.
 
 Git-хуки ставятся автоматически после `mise install`: `pre-commit` запускает `npm run check`, `commit-msg` проверяет формат коммита. Коммиты — [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `chore:` и т. д.). Правила проекта — в `AGENTS.md`.
 

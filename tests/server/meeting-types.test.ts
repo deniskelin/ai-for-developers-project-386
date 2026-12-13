@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import request from "supertest";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import type { Db } from "../server/db";
+import type { Db } from "../../server/db";
 import { createTestContext } from "./helpers";
 
 describe("POST /api/meeting-types", () => {

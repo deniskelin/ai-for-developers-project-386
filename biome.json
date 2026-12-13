@@ -7,16 +7,12 @@
   },
   "files": {
     "includes": [
-      "client/**/*.ts",
-      "client/**/*.tsx",
-      "client/**/*.css",
+      "client/**/*.{ts,tsx,css}",
       "server/**/*.ts",
       "shared/**/*.ts",
-      "tests/**/*.ts",
-      "tests/**/*.tsx",
-      "scripts/**/*.mjs",
-      "*.ts",
-      "*.json",
+      "tests/**/*.{ts,tsx}",
+      "scripts/**/*.{mjs,ts}",
+      "*.{ts,json}",
       "!package-lock.json",
       "!client/src/index.css"
     ]

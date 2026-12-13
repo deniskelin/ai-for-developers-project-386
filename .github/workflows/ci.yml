@@ -23,7 +23,7 @@ jobs:
           cache: true
 
       - name: Run checks
-        run: mise run check
+        run: mise run ci
 
       - name: Build Docker image
         run: docker build -t call-calendar:ci .

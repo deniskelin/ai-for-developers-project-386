@@ -1,9 +1,9 @@
 import type { Express } from "express";
 import request from "supertest";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import type { Db } from "../server/db";
-import type { SlotDay } from "../shared/schema";
-import { addDays } from "../shared/time";
+import type { Db } from "../../server/db";
+import type { SlotDay } from "../../shared/schema";
+import { addDays } from "../../shared/time";
 import {
   createTestContext,
   createType,

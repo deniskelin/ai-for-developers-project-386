@@ -1,7 +1,7 @@
 import request from "supertest";
 import { describe, expect, it } from "vitest";
-import { createApp } from "../server/app";
-import { createDb } from "../server/db";
+import { createApp } from "../../server/app";
+import { createDb } from "../../server/db";
 
 describe("app shell", () => {
   const db = createDb(":memory:");

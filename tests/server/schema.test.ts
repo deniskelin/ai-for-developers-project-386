@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import type { ZodError } from "zod";
-import { createBookingSchema, createMeetingTypeSchema } from "../shared/schema";
+import {
+  createBookingSchema,
+  createMeetingTypeSchema,
+} from "../../shared/schema";
 
 function fieldMessage(error: ZodError, field: string): string | undefined {
   return error.issues.find((issue) => issue.path[0] === field)?.message;

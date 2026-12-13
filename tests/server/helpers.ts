@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import request from "supertest";
-import { createApp } from "../server/app";
-import { createDb, type Db } from "../server/db";
+import { createApp } from "../../server/app";
+import { createDb, type Db } from "../../server/db";
 
 export const NOW = new Date("2026-12-14T06:00:00.000Z");
 export const LATER_TODAY = new Date("2026-12-14T09:30:00.000Z");

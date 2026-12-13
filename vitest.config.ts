@@ -1,18 +1,30 @@
 import path from "node:path";
 import { defineConfig } from "vitest/config";
+import { alias } from "./vite.alias.ts";
 
 const root = import.meta.dirname;
 
 export default defineConfig({
-  resolve: {
-    alias: {
-      "@": path.resolve(root, "client/src"),
-      "@shared": path.resolve(root, "shared"),
-    },
-  },
+  resolve: { alias },
   test: {
-    environment: "node",
-    include: ["tests/**/*.test.{ts,tsx}"],
-    setupFiles: ["tests/setup.ts"],
+    projects: [
+      {
+        extends: true,
+        test: {
+          name: "server",
+          environment: "node",
+          include: ["tests/server/**/*.test.ts"],
+        },
+      },
+      {
+        extends: true,
+        test: {
+          name: "client",
+          environment: "jsdom",
+          include: ["tests/client/**/*.test.tsx"],
+          setupFiles: [path.resolve(root, "tests/setup.ts")],
+        },
+      },
+    ],
   },
 });

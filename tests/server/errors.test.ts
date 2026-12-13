@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import request from "supertest";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { Db } from "../server/db";
+import type { Db } from "../../server/db";
 import { createTestContext } from "./helpers";
 
 describe("конверт ошибок", () => {
