@@ -33,15 +33,12 @@ export function BookingCalendar({
   onBooked,
   onReload,
 }: Props) {
-  const visibleDays = useMemo(() => days.slice(0, BOOKING_WINDOW_DAYS), [days]);
-
   const slotsByDate = useMemo(
-    () => new Map(visibleDays.map((day) => [day.date, day.slots])),
-    [visibleDays],
+    () => new Map(days.map((day) => [day.date, day.slots])),
+    [days],
   );
 
-  const firstAvailable =
-    visibleDays.find((day) => day.slots.length > 0)?.date ?? null;
+  const firstAvailable = days.find((day) => day.slots.length > 0)?.date ?? null;
   const [selectedDate, setSelectedDate] = useState<string | null>(
     firstAvailable,
   );
@@ -78,7 +75,7 @@ export function BookingCalendar({
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
       <div className="space-y-6">
         <div className="grid grid-cols-7 gap-1 sm:gap-2">
-          {visibleDays.map((day) => {
+          {days.map((day) => {
             const { date, slots: dateSlots } = day;
             const available = dateSlots.length > 0;
             const selected = available && date === selectedDate;
@@ -96,7 +93,6 @@ export function BookingCalendar({
                 aria-disabled={!available}
                 aria-current={selected ? "date" : undefined}
                 aria-label={`${formatLongDate(date)} — ${reason}`}
-                title={reason}
                 onClick={() => selectDay(date)}
                 className={cn(
                   "rounded-lg border px-1 py-2 text-center transition-colors",
@@ -159,7 +155,7 @@ export function BookingCalendar({
             )
           ) : (
             <p className="text-sm text-muted-foreground">
-              Выберите доступный день.
+              Дни без свободного времени неактивны.
             </p>
           )}
         </div>

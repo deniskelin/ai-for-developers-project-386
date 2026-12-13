@@ -111,7 +111,9 @@ export function BookPage() {
   };
 
   const initialSlotsLoading = loadingSlots && slots === null;
-  const hasAvailableSlots = slots?.some((day) => day.slots.length > 0) ?? false;
+  const windowDays = slots ? slots.slice(0, BOOKING_WINDOW_DAYS) : null;
+  const hasAvailableSlots =
+    windowDays?.some((day) => day.slots.length > 0) ?? false;
 
   return (
     <div className="space-y-6">
@@ -177,7 +179,7 @@ export function BookPage() {
           {!confirmed &&
           !loadingSlots &&
           !slotsError &&
-          slots &&
+          windowDays &&
           !hasAvailableSlots ? (
             <MessageCard
               title="Свободного времени нет"
@@ -189,10 +191,10 @@ export function BookPage() {
             />
           ) : null}
 
-          {!slotsError && slots && hasAvailableSlots ? (
+          {!slotsError && windowDays && hasAvailableSlots ? (
             <BookingCalendar
               meetingType={type}
-              days={slots}
+              days={windowDays}
               reloading={loadingSlots}
               onBooked={handleBooked}
               onReload={reloadSlots}

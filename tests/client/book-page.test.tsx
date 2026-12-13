@@ -1,5 +1,5 @@
 import type { MeetingType, SlotDay } from "@shared/schema";
-import { addDays } from "@shared/time";
+import { addDays, isWeekend } from "@shared/time";
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes } from "react-router";
@@ -24,10 +24,14 @@ const tuesday: SlotDay = {
   slots: [{ startMin: 600, endMin: 630 }],
 };
 
-const fourteenDays: SlotDay[] = Array.from({ length: 14 }, (_, offset) => ({
-  date: addDays("2026-12-14", offset),
-  slots: [{ startMin: 600, endMin: 630 }],
-}));
+const fourteenDays: SlotDay[] = Array.from({ length: 14 }, (_, offset) => {
+  const date = addDays("2026-12-14", offset);
+
+  return {
+    date,
+    slots: isWeekend(date) ? [] : [{ startMin: 600, endMin: 630 }],
+  };
+});
 
 type StubOptions = {
   initialDays?: SlotDay[];
@@ -222,6 +226,23 @@ describe("запись гостя", () => {
     ).toBeInTheDocument();
   });
 
+  it("показывает слоты выбранного дня и переносит выбор", async () => {
+    const user = userEvent.setup();
+    renderBookPage();
+
+    const monday = await screen.findByRole("button", { name: /14 декабря/ });
+    const tuesday = screen.getByRole("button", { name: /15 декабря/ });
+
+    expect(monday).toHaveAttribute("aria-current", "date");
+    expect(tuesday).not.toHaveAttribute("aria-current", "date");
+
+    await user.click(tuesday);
+
+    expect(tuesday).toHaveAttribute("aria-current", "date");
+    expect(monday).not.toHaveAttribute("aria-current", "date");
+    expect(screen.getByText("Вт, 15 декабря")).toBeInTheDocument();
+  });
+
   it("показывает 14 дней и не рендерит день вне окна", async () => {
     stubApi({
       initialDays: [
@@ -233,7 +254,9 @@ describe("запись гостя", () => {
 
     renderBookPage();
 
-    const days = await screen.findAllByRole("button", { name: / — / });
+    const days = await screen.findAllByRole("button", {
+      name: /слотов|Выходной/,
+    });
 
     expect(days).toHaveLength(14);
     expect(days[0]).toHaveTextContent("Пн");
